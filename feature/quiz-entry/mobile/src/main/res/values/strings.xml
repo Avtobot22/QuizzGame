@@ -1,8 +1,7 @@
 <resources>
-    <string name="entry_title">О викторине</string>
-    <string name="entry_loading">Загружаем викторину…</string>
-    <string name="entry_connect">Подключиться к ТВ</string>
-    <string name="entry_unavailable">Эта викторина сейчас недоступна.</string>
+    <string name="entry_title">Об игре</string>
+    <string name="entry_loading">Загружаем игру…</string>
+    <string name="entry_unavailable">Эта игра сейчас недоступна.</string>
     <plurals name="entry_questions">
         <item quantity="one">%d вопрос</item>
         <item quantity="few">%d вопроса</item>
@@ -17,5 +16,5 @@
     </plurals>
     <string name="entry_bookmarked">В избранном</string>
     <string name="entry_in_progress">В процессе</string>
-    <string name="entry_completed">Викторина пройдена</string>
+    <string name="entry_completed">Игра пройдена</string>
 </resources>

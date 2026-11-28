@@ -10,15 +10,14 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.quizzgame.core.designsystem.mobile.media.readableColor
 import com.quizzgame.core.designsystem.mobile.media.themeColor
-import com.quizzgame.core.ui.tokens.QuizzDimensions
+import com.quizzgame.core.ui.media.readableOn
 import com.quizzgame.feature.dashboard.mobile.domain.entity.NavigationAppearance
 import com.quizzgame.mobile.ui.tags.MobileChromeTags
 
@@ -38,15 +37,19 @@ internal fun MobileNavigationChrome(
             else -> it
         }
     }
-    val selected = appearance.selectedColor.readableColor(scheme.primary, scheme.surfaceContainer)
-    val unselected = appearance.unselectedColor.readableColor(scheme.onSurfaceVariant, scheme.surfaceContainer)
+    val backdrop = background.compositeOver(scheme.background)
+    val fallback = scheme.onSurface.readableOn(backdrop, scheme.inverseOnSurface)
+    val selectedIcon = appearance.selectedColor.readableColor(scheme.onSecondaryContainer, scheme.secondaryContainer)
+    val selectedLabel = appearance.selectedColor.themeColor(scheme.primary).readableOn(backdrop, fallback)
+    val unselected = appearance.unselectedColor.themeColor(scheme.onSurfaceVariant).readableOn(backdrop, fallback)
     if (useRail) {
         NavigationRail(Modifier.testTag(MobileChromeTags.RAIL), containerColor = background) {
             items.forEach { item ->
                 NavigationRailItem(
                     colors = NavigationRailItemDefaults.colors(
-                        selectedIconColor = selected,
-                        selectedTextColor = selected,
+                        indicatorColor = scheme.secondaryContainer,
+                        selectedIconColor = selectedIcon,
+                        selectedTextColor = selectedLabel,
                         unselectedIconColor = unselected,
                         unselectedTextColor = unselected,
                     ),
@@ -63,15 +66,15 @@ internal fun MobileNavigationChrome(
             items.forEach { item ->
                 NavigationBarItem(
                     colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color.Transparent,
-                        selectedIconColor = selected,
-                        selectedTextColor = selected,
+                        indicatorColor = scheme.secondaryContainer,
+                        selectedIconColor = selectedIcon,
+                        selectedTextColor = selectedLabel,
                         unselectedIconColor = unselected,
                         unselectedTextColor = unselected,
                     ),
                     selected = active == item.route,
                     onClick = { select(item.route) },
-                    icon = { MobileNavigationIcon(item, QuizzDimensions.mobileNavigationIconDp.dp) },
+                    icon = { MobileNavigationIcon(item) },
                     label = { MobileNavigationLabel(item) },
                     modifier = Modifier.testTag(MobileChromeTags.item(item.route)),
                 )

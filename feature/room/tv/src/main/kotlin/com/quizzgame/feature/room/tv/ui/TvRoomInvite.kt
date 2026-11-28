@@ -4,12 +4,16 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.feature.room.tv.R
@@ -41,42 +46,72 @@ import kotlin.math.floor
 import com.quizzgame.core.ui.R as UiR
 
 private const val LARGE_PIN_LENGTH = 6
+private const val QR_QUIET_ZONE_MODULES = 4
+private val InviteQrMaxSize = 192.dp
 
 @Composable
 internal fun TvRoomInvite(invite: RoomInvite?, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier.fillMaxWidth().fillMaxHeight()
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(
-                Brush.verticalGradient(
-                    listOf(lerp(colors.surface, colors.primaryContainer, 0.76f), colors.surfaceVariant),
+    BoxWithConstraints(
+        modifier.fillMaxSize().clip(MaterialTheme.shapes.extraLarge).background(
+            Brush.verticalGradient(
+                listOf(
+                    lerp(colors.surface, colors.primaryContainer, 0.75f),
+                    lerp(colors.surface, colors.primaryContainer, 0.35f),
                 ),
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+            ),
+        ),
     ) {
-        TvRoomPin(invite?.code)
-        val qrUrl = invite?.url
-        if (qrUrl != null) {
-            TvInviteDivider()
-            TvQrInvite(qrUrl)
-        } else if (invite != null) {
-            Text(
-                stringResource(R.string.room_pin_help),
-                color = colors.onSurface,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+        val compact = maxHeight < 340.dp
+        val gap = if (compact) 12.dp else 20.dp
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = if (compact) 12.dp else 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
+        ) {
+            val qrUrl = invite?.url
+            if (qrUrl != null) {
+                if (compact) {
+                    TvCompactInvite(invite.code, qrUrl, Modifier.weight(1f))
+                } else {
+                    TvRoomPin(invite.code)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        RoomQr(qrUrl)
+                    }
+                }
+                TvQrHint()
+            } else {
+                TvRoomPin(invite?.code)
+                if (invite != null) {
+                    Text(
+                        stringResource(R.string.room_pin_help),
+                        color = colors.onSurface,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun TvRoomPin(code: String?) {
+private fun TvCompactInvite(code: String, url: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TvRoomPin(code, Modifier.weight(1f), compact = true)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { RoomQr(url) }
+    }
+}
+
+@Composable
+private fun TvRoomPin(code: String?, modifier: Modifier = Modifier, compact: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Column(
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -85,6 +120,7 @@ private fun TvRoomPin(code: String?) {
             Modifier.semantics { heading() },
             color = colors.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
         )
         if (code == null) {
             Text(
@@ -94,53 +130,56 @@ private fun TvRoomPin(code: String?) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            val typography = MaterialTheme.typography
-            Text(
-                code,
-                Modifier.testTag(TvLobbyTags.CODE),
-                color = colors.onPrimaryContainer,
-                style = if (code.length <= LARGE_PIN_LENGTH) typography.displayLarge else typography.headlineMedium,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 2.sp,
-                maxLines = 1,
-            )
+            TvInviteCode(code, compact)
         }
     }
 }
 
 @Composable
-private fun TvInviteDivider() {
-    Box(
-        Modifier.fillMaxWidth(0.58f).height(1.dp)
-            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f)),
+private fun TvInviteCode(code: String, compact: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val style = if (!compact && code.length <= LARGE_PIN_LENGTH) typography.displayLarge else typography.headlineMedium
+    BasicText(
+        code,
+        Modifier.testTag(TvLobbyTags.CODE)
+            .clip(MaterialTheme.shapes.medium)
+            .background(colors.surface.copy(alpha = 0.32f))
+            .padding(horizontal = if (compact) 6.dp else 16.dp, vertical = 2.dp),
+        style = style.copy(
+            color = colors.onPrimaryContainer,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = if (compact) 1.sp else 2.sp,
+            textAlign = TextAlign.Center,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
     )
 }
 
 @Composable
-private fun TvQrInvite(link: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        RoomQr(link)
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
-        QuizzIconLabel(UiR.drawable.ic_quizz_scan, tint = color) {
-            Text(
-                stringResource(R.string.room_invite_help),
-                color = color,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+private fun TvQrHint() {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    QuizzIconLabel(UiR.drawable.ic_quizz_scan, tint = color) {
+        Text(
+            stringResource(R.string.room_invite_help),
+            color = color,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
 private fun RoomQr(link: String) {
-    val matrix = remember(link) { QRCodeWriter().encode(link, BarcodeFormat.QR_CODE, 1, 1) }
+    val matrix = remember(link) {
+        QRCodeWriter().encode(link, BarcodeFormat.QR_CODE, 1, 1, mapOf(EncodeHintType.MARGIN to QR_QUIET_ZONE_MODULES))
+    }
     val description = stringResource(R.string.room_qr)
     Canvas(
-        Modifier.size(164.dp).clip(MaterialTheme.shapes.medium)
+        Modifier.sizeIn(maxWidth = InviteQrMaxSize, maxHeight = InviteQrMaxSize).aspectRatio(1f)
+            .clip(MaterialTheme.shapes.small)
             .background(Color.White).semantics { contentDescription = description },
     ) {
         val pixel = floor(size.width / matrix.width)

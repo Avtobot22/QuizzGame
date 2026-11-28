@@ -8,6 +8,7 @@
     <string name="room_unset_ready">I’m not ready</string>
     <string name="room_wait_host">Waiting for the host to start on the TV</string>
     <string name="room_started_description">Watch the game on the TV.</string>
+    <string name="room_starting_description">You’re in the room. Keep an eye on the TV while the game gets ready.</string>
     <string name="room_to_play">Back to Play</string>
     <string name="room_open_from_play">Open the room again from Play.</string>
     <string name="room_try_open_again">Try opening the room again.</string>

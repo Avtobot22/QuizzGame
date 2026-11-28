@@ -40,5 +40,7 @@ internal class TvQuizEntryPreviewProvider : PreviewParameterProvider<TvQuizEntry
         TvQuizEntryState.Content(entry),
         TvQuizEntryState.Content(entry.copy(available = false, actionTitle = null, badge = null)),
         TvQuizEntryState.Content(entry.copy(requiresAuthentication = true, actionTitle = "Войти для запуска")),
+        TvQuizEntryState.Content(entry.copy(user = QuizUserState(true, 0.45, PassingStatus.IN_PROGRESS))),
+        TvQuizEntryState.Content(entry.copy(user = QuizUserState(false, 1.0, PassingStatus.COMPLETED))),
     )
 }

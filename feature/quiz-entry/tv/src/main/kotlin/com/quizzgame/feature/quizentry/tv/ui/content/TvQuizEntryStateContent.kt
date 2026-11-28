@@ -16,7 +16,7 @@ internal fun TvQuizEntryStateContent(
     onIntent: (TvQuizEntryIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier,
-    onSignIn: () -> Unit,
+    onSignIn: (playAfterSignIn: Boolean) -> Unit,
     authenticated: Boolean = false,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -25,7 +25,7 @@ internal fun TvQuizEntryStateContent(
             is TvQuizEntryState.Error -> TvQuizEntryError(
                 state.spec,
                 { onIntent(TvQuizEntryIntent.Retry) },
-                onSignIn = onSignIn,
+                onSignIn = { onSignIn(false) },
                 onBack = onBack,
             )
             is TvQuizEntryState.Content -> TvQuizEntryContent(
@@ -34,7 +34,7 @@ internal fun TvQuizEntryStateContent(
                 Modifier.fillMaxSize(),
                 room = state.room,
                 onIntent = onIntent,
-                onSignIn = onSignIn.takeIf {
+                onSignIn = { onSignIn(true) }.takeIf {
                     !authenticated && (
                         state.value.requiresAuthentication ||
                             state.room.failure?.reason == RoomFailureReason.HOST_AUTH_REQUIRED

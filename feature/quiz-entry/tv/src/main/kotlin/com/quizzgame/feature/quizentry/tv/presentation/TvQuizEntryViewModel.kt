@@ -48,6 +48,7 @@ internal class TvQuizEntryViewModel @Inject constructor(
         when (intent) {
             TvQuizEntryIntent.CreateRoom -> createRoom()
             TvQuizEntryIntent.ResumeRoom -> updateRoom { it.copy(destination = it.activeRoom) }
+            is TvQuizEntryIntent.ResumePlay -> resumePlay(intent.requestId)
             TvQuizEntryIntent.RoomOpened -> updateRoom { it.copy(destination = null) }
             TvQuizEntryIntent.Retry -> if (state.value is TvQuizEntryState.Error) load()
             is TvQuizEntryIntent.Load -> if (entryId == null) {
@@ -55,6 +56,17 @@ internal class TvQuizEntryViewModel @Inject constructor(
                 saved["entryId"] = intent.entryId
                 load()
             }
+        }
+    }
+
+    private fun resumePlay(requestId: String) {
+        val current = state.value as? TvQuizEntryState.Content ?: return
+        if (saved.get<String>("handledPlayRequest") == requestId) return
+        saved["handledPlayRequest"] = requestId
+        if (current.room.activeRoom != null) {
+            updateRoom { it.copy(destination = it.activeRoom) }
+        } else {
+            createRoom()
         }
     }
 

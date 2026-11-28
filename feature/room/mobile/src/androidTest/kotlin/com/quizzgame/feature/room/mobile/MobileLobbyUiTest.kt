@@ -1,7 +1,11 @@
 package com.quizzgame.feature.room.mobile
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
@@ -27,13 +31,26 @@ class MobileLobbyUiTest {
     fun readyUsesTheCurrentPlayerAndBackRequiresConfirmation() {
         val state = MobileLobbyPreviewProvider().values.first { it.stream is RoomStreamState.Active }
         val sent = mutableListOf<MobileLobbyIntent>()
+        val feedback = mutableListOf<HapticFeedbackType>()
+        val haptic = object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                feedback.add(hapticFeedbackType)
+            }
+        }
         val screen = MobileLobbyScreenObject(compose)
         val label = InstrumentationStrings(compose.activity).leave
-        compose.setContent { QuizzMobilePreviewScreen { MobileLobbyContent(state, {}, sent::add) } }
+        compose.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                QuizzMobilePreviewScreen { MobileLobbyContent(state, {}, sent::add) }
+            }
+        }
         screen.ready.performClick()
         pressBack()
         screen.confirmation(label).assertIsDisplayed()
-        compose.runOnIdle { assertEquals(listOf(MobileLobbyIntent.SetReady(false)), sent) }
+        compose.runOnIdle {
+            assertEquals(listOf(MobileLobbyIntent.SetReady(false)), sent)
+            assertEquals(listOf(HapticFeedbackType.ToggleOff), feedback)
+        }
     }
 
     @Test
@@ -45,6 +62,18 @@ class MobileLobbyUiTest {
         screen.exit.assertDoesNotExist()
         pressBack()
         screen.confirmation(InstrumentationStrings(compose.activity).leave).assertIsDisplayed()
+    }
+
+    @Test
+    fun startingTellsThePlayerToWatchTheTvAndKeepsLeaveAvailable() {
+        val state = MobileLobbyPreviewProvider().values.first { it.snapshot?.phase == RoomPhase.STARTING }
+        val screen = MobileLobbyScreenObject(compose)
+        compose.setContent { QuizzMobilePreviewScreen { MobileLobbyContent(state, {}, {}) } }
+
+        screen.text(compose.activity.getString(RoomR.string.room_starting)).assertIsDisplayed()
+        screen.text(compose.activity.getString(R.string.room_starting_description)).assertIsDisplayed()
+        screen.ready.assertDoesNotExist()
+        screen.exit.assertIsDisplayed()
     }
 
     @Test

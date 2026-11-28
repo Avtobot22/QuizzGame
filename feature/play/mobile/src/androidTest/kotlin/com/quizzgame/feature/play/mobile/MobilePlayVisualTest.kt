@@ -19,12 +19,14 @@ import com.quizzgame.feature.play.mobile.presentation.MobilePlayJoinIdentity
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayState
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayValidation
 import com.quizzgame.feature.play.mobile.ui.MobilePlayContent
+import com.quizzgame.feature.play.mobile.ui.preview.MobilePlayPreviewProvider
 import com.quizzgame.feature.play.mobile.ui.tags.MobilePlayTags
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+import com.quizzgame.core.ui.R as UiR
 
 @RunWith(Parameterized::class)
 class MobilePlayVisualTest(private val dark: Boolean, private val fontScale: Float) {
@@ -48,6 +50,9 @@ class MobilePlayVisualTest(private val dark: Boolean, private val fontScale: Flo
             }
         }
         val screen = MobilePlayVisualScreen(compose)
+        val toolbar = screen.bounds(MobilePlayTags.TOOLBAR)
+        val intro = screen.bounds(MobilePlayTags.INTRO)
+        assertEquals(36f, intro.top - toolbar.bottom, 1f)
         screen.capture(MobilePlayVisualScreen.ROOT, "mobile-play-$dark-$fontScale.png")
         screen.tag(MobilePlayTags.SCAN).performScrollTo()
         screen.tag(MobilePlayTags.SCAN).performClick()
@@ -76,6 +81,37 @@ class MobilePlayVisualTest(private val dark: Boolean, private val fontScale: Flo
         screen.tag(MobilePlayTags.CONNECT).performClick()
         compose.runOnIdle { assertEquals(listOf(MobilePlayIntent.Connect), sent) }
         screen.capture(MobilePlayTags.ROOT, "mobile-play-account-$dark-$fontScale.png")
+    }
+
+    @Test
+    fun protectedRoomExplainsSignInAndKeepsThePinOnCancel() {
+        val protected = MobilePlayPreviewProvider().values.first { it.failure != null && it.account == null }
+        var openedSignIn = 0
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(3f, fontScale)) {
+                QuizzMobileTheme(darkTheme = dark) {
+                    MobilePlayContent(protected, {}, onSignIn = { openedSignIn++ })
+                }
+            }
+        }
+        val screen = MobilePlayVisualScreen(compose)
+        val cancel = compose.activity.getString(UiR.string.quizz_confirmation_cancel)
+        val signIn = compose.activity.getString(UiR.string.quizz_action_sign_in)
+        val play = compose.activity.getString(UiR.string.quizz_action_play)
+        screen.tag(MobilePlayTags.SIGN_IN_PROMPT).assertIsDisplayed()
+        screen.capture(MobilePlayTags.SIGN_IN_PROMPT, "mobile-play-sign-in-$dark-$fontScale.png")
+        screen.text(cancel).performScrollTo()
+        screen.text(cancel).performClick()
+        screen.tag(MobilePlayTags.SIGN_IN_PROMPT).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(0, openedSignIn) }
+        screen.tag(MobilePlayTags.CODE).performScrollTo()
+        screen.tag(MobilePlayTags.CODE).assertTextContains(protected.code)
+        screen.tag(MobilePlayTags.CONNECT).performScrollTo()
+        screen.tag(MobilePlayTags.CONNECT).assertTextContains(play)
+        screen.tag(MobilePlayTags.CONNECT).performClick()
+        screen.text(signIn).performScrollTo()
+        screen.text(signIn).performClick()
+        compose.runOnIdle { assertEquals(1, openedSignIn) }
     }
 
     companion object {

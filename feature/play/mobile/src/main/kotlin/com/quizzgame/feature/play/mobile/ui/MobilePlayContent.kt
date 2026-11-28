@@ -11,17 +11,26 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.designsystem.mobile.QuizzConfirmationDialog
+import com.quizzgame.core.designsystem.mobile.QuizzMobileLayout
 import com.quizzgame.core.designsystem.mobile.QuizzScreenScaffold
 import com.quizzgame.core.designsystem.mobile.QuizzTopBar
+import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.play.mobile.R
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayIntent
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayState
 import com.quizzgame.feature.play.mobile.ui.tags.MobilePlayTags
+import com.quizzgame.shared.room.domain.entity.result.RoomFailureReason
+import com.quizzgame.core.ui.R as UiR
 
 @Composable
 internal fun MobilePlayContent(
@@ -31,40 +40,64 @@ internal fun MobilePlayContent(
     onScan: () -> Unit = {},
     onSignIn: () -> Unit = {},
 ) {
+    val needsSignIn = state.failure?.reason == RoomFailureReason.PARTICIPANT_AUTH_REQUIRED && state.account == null
+    var showSignIn by rememberSaveable(state.code, needsSignIn) { mutableStateOf(needsSignIn) }
+    val play = {
+        if (needsSignIn) showSignIn = true else onIntent(MobilePlayIntent.Connect)
+    }
     QuizzScreenScaffold(modifier.testTag(MobilePlayTags.ROOT), topBar = {
-        QuizzTopBar(stringResource(R.string.play_title))
+        QuizzTopBar(stringResource(R.string.play_title), Modifier.testTag(MobilePlayTags.TOOLBAR))
     }) { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-            val wide = maxWidth >= 720.dp
-            val hasRoom = state.activeRoom != null
-            Column(
-                Modifier.fillMaxSize().verticalScroll(
-                    rememberScrollState(),
-                ).padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                if (wide) {
-                    Row(Modifier.widthIn(max = 1040.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                        MobilePlayIntro(hasRoom, Modifier.weight(1f))
-                        MobilePlayConnection(
-                            state,
-                            onIntent,
-                            onScan,
-                            onSignIn,
-                            Modifier.weight(1f).padding(top = 24.dp),
-                        )
-                    }
-                } else {
-                    MobilePlayIntro(hasRoom, Modifier.widthIn(max = 440.dp).fillMaxWidth())
-                    MobilePlayConnection(
-                        state,
-                        onIntent,
-                        onScan,
-                        onSignIn,
-                        Modifier.widthIn(max = 440.dp).fillMaxWidth(),
-                    )
+        MobilePlayLayout(state, onIntent, onScan, play, Modifier.fillMaxSize().padding(padding))
+    }
+    if (needsSignIn && showSignIn) {
+        QuizzConfirmationDialog(
+            title = stringResource(UiR.string.quizz_sign_in_required),
+            text = stringResource(R.string.play_sign_in_description),
+            onConfirm = {
+                showSignIn = false
+                onSignIn()
+            },
+            onDismissRequest = { showSignIn = false },
+            modifier = Modifier.testTag(MobilePlayTags.SIGN_IN_PROMPT),
+            confirmLabel = stringResource(UiR.string.quizz_action_sign_in),
+            icon = QuizzStatusIcon.AUTH,
+        )
+    }
+}
+
+@Composable
+private fun MobilePlayLayout(
+    state: MobilePlayState,
+    onIntent: (MobilePlayIntent) -> Unit,
+    onScan: () -> Unit,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier) {
+        val wide = maxWidth >= 720.dp
+        val compact = maxHeight < 400.dp
+        val hasRoom = state.activeRoom != null
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = QuizzMobileLayout.pageGutter)
+                .padding(top = 12.dp, bottom = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (wide) {
+                Row(
+                    Modifier.widthIn(max = 1040.dp),
+                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    MobilePlayIntro(hasRoom, compact, Modifier.weight(1f))
+                    MobilePlayConnection(state, onIntent, onScan, onPlay, Modifier.weight(1f))
                 }
+            } else {
+                val contentWidth = Modifier.widthIn(max = 440.dp).fillMaxWidth()
+                MobilePlayIntro(hasRoom, compact, contentWidth)
+                MobilePlayConnection(state, onIntent, onScan, onPlay, contentWidth)
             }
         }
     }

@@ -1,8 +1,11 @@
 package com.quizzgame.feature.room.tv.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,13 +17,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +44,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
-import com.quizzgame.core.ui.QuizzSceneIllustration
+import com.quizzgame.core.designsystem.tv.QuizzTvStatusSymbol
+import com.quizzgame.core.ui.status.QUIZZ_STATUS_CHANGE_MS
+import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.room.tv.R
 import com.quizzgame.feature.room.tv.ui.tags.TvLobbyTags
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomConnection
@@ -52,6 +62,7 @@ internal val TvLobbyPlayerColumns = GridCells.Adaptive(210.dp)
 @Composable
 internal fun TvRoomRoster(
     room: RoomSnapshot,
+    waiting: Boolean,
     canManage: Boolean,
     onManage: (RoomParticipant, FocusRequester) -> Unit,
     modifier: Modifier = Modifier,
@@ -59,18 +70,46 @@ internal fun TvRoomRoster(
     Column(modifier.fillMaxWidth().testTag(TvLobbyTags.ROSTER)) {
         TvRosterHeading(stringResource(RoomR.string.room_count, room.players.size, room.capacity.maxPlayers))
         if (room.players.isEmpty()) {
-            TvRosterEmpty(Modifier.weight(1f))
+            TvRosterEmpty(waiting, Modifier.weight(1f))
         } else {
-            LazyVerticalGrid(
-                columns = TvLobbyPlayerColumns,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(room.players, key = { it.id.toString() }) { player ->
-                    TvRoomPlayer(player, canManage, onManage)
-                }
+            TvLobbyPlayers(room.players, waiting, canManage, onManage, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun TvLobbyPlayers(
+    players: List<RoomParticipant>,
+    waiting: Boolean,
+    canManage: Boolean,
+    onManage: (RoomParticipant, FocusRequester) -> Unit,
+    modifier: Modifier,
+) {
+    val grid = rememberLazyGridState()
+    val density = LocalDensity.current
+    val minArtworkHeight = with(density) { 96.dp.roundToPx() }
+    val artworkTop by remember(grid, minArtworkHeight) {
+        derivedStateOf {
+            val layout = grid.layoutInfo
+            val bottom = layout.visibleItemsInfo.maxOfOrNull { it.offset.y + it.size.height } ?: 0
+            bottom.takeIf { layout.viewportEndOffset - it >= minArtworkHeight }
+        }
+    }
+    Box(modifier.fillMaxWidth()) {
+        val top = artworkTop
+        if (waiting && top != null) {
+            TvWaitingPlayersArtwork(Modifier.matchParentSize().padding(top = with(density) { top.toDp() }))
+        }
+        LazyVerticalGrid(
+            columns = TvLobbyPlayerColumns,
+            modifier = Modifier.fillMaxSize(),
+            state = grid,
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(players, key = { it.id.toString() }) { player ->
+                TvRoomPlayer(player, canManage, onManage)
             }
         }
     }
@@ -102,23 +141,41 @@ internal fun TvRosterHeading(count: String?) {
 }
 
 @Composable
-private fun TvRosterEmpty(modifier: Modifier) {
+private fun TvRosterEmpty(waiting: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier.fillMaxSize().background(colors.surface, MaterialTheme.shapes.extraLarge).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    BoxWithConstraints(
+        modifier.fillMaxSize().background(colors.surface, MaterialTheme.shapes.extraLarge),
+        contentAlignment = Alignment.Center,
     ) {
-        QuizzSceneIllustration(colors.primary, colors.tertiary, Modifier.size(76.dp)) {
-            Icon(painterResource(UiR.drawable.ic_quizz_profile), null, Modifier.size(30.dp), tint = colors.primary)
+        if (waiting) TvWaitingPlayersArtwork(Modifier.matchParentSize())
+        if (maxHeight < 192.dp) {
+            Text(
+                stringResource(R.string.room_roster_empty_compact),
+                Modifier.padding(horizontal = 8.dp),
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            Column(
+                Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.room_roster_empty),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.room_roster_empty_description),
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
-        Text(stringResource(R.string.room_roster_empty), style = MaterialTheme.typography.titleLarge)
-        Text(
-            stringResource(R.string.room_roster_empty_description),
-            color = colors.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
@@ -157,6 +214,11 @@ private fun TvRoomPlayer(
 private fun TvPlayerIdentity(player: RoomParticipant) {
     val colors = MaterialTheme.colorScheme
     val ready = player.ready && player.connection == RoomConnection.CONNECTED
+    val readyMarkAlpha = animateFloatAsState(
+        targetValue = if (ready) 1f else 0f,
+        animationSpec = tween(QUIZZ_STATUS_CHANGE_MS),
+        label = "player-readiness-mark",
+    )
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -182,8 +244,15 @@ private fun TvPlayerIdentity(player: RoomParticipant) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        if (ready) {
-            Icon(painterResource(UiR.drawable.ic_quizz_check), null, Modifier.size(18.dp), tint = colors.primary)
+        if (player.connection == RoomConnection.RECONNECTING) {
+            QuizzTvStatusSymbol(QuizzStatusIcon.SYNC, Modifier.size(18.dp))
+        } else {
+            Icon(
+                painterResource(UiR.drawable.ic_quizz_check),
+                null,
+                Modifier.size(18.dp).graphicsLayer { alpha = readyMarkAlpha.value },
+                tint = colors.primary,
+            )
         }
     }
 }

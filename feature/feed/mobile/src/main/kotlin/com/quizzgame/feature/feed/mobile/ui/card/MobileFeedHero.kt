@@ -15,9 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.designsystem.mobile.QuizzMobileLayout
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileBadge
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileMedia
+import com.quizzgame.core.designsystem.mobile.media.readableColor
 import com.quizzgame.feature.feed.mobile.R
 import com.quizzgame.feature.feed.mobile.ui.tags.MobileFeedTags
 import com.quizzgame.shared.catalog.domain.entity.QuizCard
@@ -38,7 +41,7 @@ internal fun MobileFeedHero(card: QuizCard, onClick: () -> Unit, modifier: Modif
             fadeTo = colors.surfaceContainerLow,
         )
         Column(
-            Modifier.fillMaxWidth().padding(20.dp),
+            Modifier.fillMaxWidth().padding(QuizzMobileLayout.pageGutter),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FlowRow(
@@ -58,12 +61,19 @@ internal fun MobileFeedHero(card: QuizCard, onClick: () -> Unit, modifier: Modif
             Text(
                 card.title,
                 style = MaterialTheme.typography.headlineSmall,
+                color = card.titleColor.readableColor(colors.onSurface, colors.surfaceContainerLow),
                 maxLines = 3,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
-            card.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant) }
+            card.subtitle?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = card.subtitleColor.readableColor(colors.onSurfaceVariant, colors.surfaceContainerLow),
+                )
+            }
         }
     }
 }
 
-private const val HERO_ASPECT_RATIO = 2f
+internal const val HERO_ASPECT_RATIO = 2f

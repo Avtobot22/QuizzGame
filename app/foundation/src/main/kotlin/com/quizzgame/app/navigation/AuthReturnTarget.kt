@@ -6,7 +6,7 @@ sealed interface AuthReturnTarget {
 
     data class JoinRoomDraft(val code: String, val nickname: String) : AuthReturnTarget
 
-    data class QuizEntry(val entryId: String) : AuthReturnTarget {
+    data class QuizEntry(val entryId: String, val playAfterSignIn: Boolean = false) : AuthReturnTarget {
         init { require(ENTRY_ID.matches(entryId)) }
     }
 }

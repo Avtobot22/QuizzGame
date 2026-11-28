@@ -6,9 +6,7 @@
     <string name="play_resume_description">Вернитесь в лобби, чтобы увидеть участников и их готовность.</string>
     <string name="play_join_failed">Не удалось подключиться к комнате</string>
     <string name="play_code">Код комнаты</string>
-    <string name="play_connect">Подключиться</string>
     <string name="play_scan">Сканировать QR</string>
-    <string name="play_or">или</string>
     <string name="play_nickname">Имя в игре</string>
     <string name="play_joining">Подключаемся…</string>
     <string name="play_invalid_code">Введите от 4 до 10 цифр.</string>
@@ -18,7 +16,7 @@
     <string name="play_camera_unavailable">Камера недоступна. Введите PIN вручную.</string>
     <string name="play_manual">Ввести PIN вручную</string>
     <string name="play_auth_required">В этой комнате нужен аккаунт.</string>
-    <string name="play_sign_in">Войти с аккаунтом</string>
+    <string name="play_sign_in_description">Войдите в аккаунт, чтобы играть в этой комнате. PIN сохранится.</string>
     <string name="play_room_not_found">Проверьте PIN на экране ТВ.</string>
     <string name="play_room_full">В комнате больше нет мест.</string>
     <string name="play_nickname_taken">Этот ник уже занят в комнате.</string>

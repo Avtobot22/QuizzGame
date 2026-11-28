@@ -16,14 +16,21 @@ fun TvQuizEntryScreen(
     entryId: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onSignIn: () -> Unit = {},
+    onSignIn: (playAfterSignIn: Boolean) -> Unit = {},
     authenticated: Boolean = false,
     onLobby: (String) -> Boolean = { false },
+    playRequestId: String? = null,
 ) {
     val viewModel: TvQuizEntryViewModel = hiltViewModel(key = entryId)
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(entryId) { viewModel.onIntent(TvQuizEntryIntent.Load(entryId)) }
-    val destination = (state as? TvQuizEntryState.Content)?.room?.destination
+    val content = state as? TvQuizEntryState.Content
+    LaunchedEffect(playRequestId, authenticated, content != null) {
+        if (playRequestId != null && authenticated && content != null) {
+            viewModel.onIntent(TvQuizEntryIntent.ResumePlay(playRequestId))
+        }
+    }
+    val destination = content?.room?.destination
     LaunchedEffect(destination) {
         if (destination != null && onLobby(destination.toString())) viewModel.onIntent(TvQuizEntryIntent.RoomOpened)
     }

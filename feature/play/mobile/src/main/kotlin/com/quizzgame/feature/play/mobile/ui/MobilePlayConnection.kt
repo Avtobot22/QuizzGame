@@ -1,16 +1,17 @@
 package com.quizzgame.feature.play.mobile.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,6 +25,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -46,17 +48,16 @@ internal fun MobilePlayConnection(
     state: MobilePlayState,
     onIntent: (MobilePlayIntent) -> Unit,
     onScan: () -> Unit,
-    onSignIn: () -> Unit,
+    onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.activeRoom != null) {
                 QuizzButton(
                     { onIntent(MobilePlayIntent.Resume) },
@@ -68,23 +69,33 @@ internal fun MobilePlayConnection(
                 MobilePlayFields(state, onIntent)
                 MobilePlayFeedback(state)
                 val canConnect = !state.joining && state.retryAfter == 0L && !state.checkingIdentity
-                val needsSignIn = state.failure?.reason == RoomFailureReason.PARTICIPANT_AUTH_REQUIRED &&
-                    state.account == null
-                QuizzButton(
-                    if (needsSignIn) onSignIn else ({ onIntent(MobilePlayIntent.Connect) }),
-                    Modifier.fillMaxWidth().testTag(MobilePlayTags.CONNECT),
-                    enabled = canConnect,
-                ) {
-                    val label = when {
-                        state.joining -> R.string.play_joining
-                        needsSignIn -> R.string.play_sign_in
-                        else -> R.string.play_connect
-                    }
-                    Text(stringResource(label))
-                }
+                MobilePlaySubmit(onPlay, canConnect, state.joining)
                 MobilePlayQrOption(onScan, enabled = !state.joining)
             }
         }
+    }
+}
+
+@Composable
+private fun MobilePlaySubmit(onPlay: () -> Unit, enabled: Boolean, joining: Boolean) {
+    QuizzButton(onPlay, Modifier.fillMaxWidth().testTag(MobilePlayTags.CONNECT), enabled = enabled) {
+        if (joining) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp).clearAndSetSemantics {},
+                color = LocalContentColor.current,
+                strokeWidth = 2.dp,
+            )
+            Spacer(Modifier.size(8.dp))
+        }
+        Text(stringResource(UiR.string.quizz_action_play))
+    }
+    if (joining) {
+        Text(
+            stringResource(R.string.play_joining),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -178,23 +189,10 @@ internal fun MobilePlayValidationText(message: String) {
 
 @Composable
 private fun MobilePlayQrOption(onScan: () -> Unit, enabled: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
-        Text(
-            stringResource(R.string.play_or),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant,
-        )
-        HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
-    }
     QuizzButton(
         onScan,
         Modifier.fillMaxWidth().testTag(MobilePlayTags.SCAN),
-        style = QuizzButtonStyle.OUTLINED,
+        style = QuizzButtonStyle.TONAL,
         enabled = enabled,
     ) {
         QuizzIconLabel(UiR.drawable.ic_quizz_scan, tint = LocalContentColor.current) {

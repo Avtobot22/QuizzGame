@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.quizzgame.core.ui.R
+import com.quizzgame.core.ui.status.QuizzStatusIcon
 
 /**
  * Подтверждение произвольного действия. Confirm или Cancel доставляются один раз за показ.
@@ -42,6 +44,7 @@ fun QuizzConfirmationDialog(
     cancelLabel: String = stringResource(R.string.quizz_confirmation_cancel),
     enabled: Boolean = true,
     returnFocusRequester: FocusRequester? = null,
+    icon: QuizzStatusIcon? = null,
 ) {
     var completed by remember { mutableStateOf(false) }
     val dismiss = {
@@ -67,6 +70,11 @@ fun QuizzConfirmationDialog(
                 modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
+                if (icon != null) {
+                    Surface(shape = MaterialTheme.shapes.large, color = colors.secondaryContainer) {
+                        QuizzStatusSymbol(icon, Modifier.padding(12.dp).size(24.dp))
+                    }
+                }
                 Text(title, style = MaterialTheme.typography.headlineSmall)
                 Text(text, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                 ConfirmationActions(cancelLabel, confirmLabel, enabled && !completed, dismiss) {

@@ -1,17 +1,11 @@
 package com.quizzgame.feature.quizentry.mobile.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,16 +13,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzMobileProgressTrack
+import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.feature.quizentry.mobile.R
 import com.quizzgame.feature.quizentry.mobile.ui.tags.MobileQuizEntryTags
 import com.quizzgame.shared.catalog.domain.entity.PassingStatus
 import com.quizzgame.shared.catalog.domain.entity.QuizUserState
 import java.text.NumberFormat
+import com.quizzgame.core.ui.R as UiR
 
 @Composable
 internal fun MobileQuizEntryStatus(user: QuizUserState) {
@@ -44,57 +39,44 @@ private fun MobileQuizEntryProgress(progress: Double) {
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val percent = remember(locale, progress) { NumberFormat.getPercentInstance(locale).format(progress) }
-    Surface(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+    Column(
+        Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.entry_in_progress),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    percent,
-                    Modifier.clearAndSetSemantics {},
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-            QuizzMobileProgressTrack(progress.toFloat(), Modifier.testTag(MobileQuizEntryTags.PROGRESS))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.entry_in_progress),
+                Modifier.weight(1f),
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                percent,
+                Modifier.clearAndSetSemantics {},
+                color = colors.primary,
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
+        QuizzMobileProgressTrack(progress.toFloat(), Modifier.testTag(MobileQuizEntryTags.PROGRESS), height = 5.dp)
     }
 }
 
 @Composable
 private fun MobileQuizEntryCompleted() {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        Modifier.fillMaxWidth().testTag(MobileQuizEntryTags.COMPLETED),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = colors.tertiaryContainer,
-        contentColor = colors.onTertiaryContainer,
+    QuizzIconLabel(
+        UiR.drawable.ic_quizz_trophy,
+        Modifier.testTag(MobileQuizEntryTags.COMPLETED),
+        tint = colors.tertiary,
     ) {
-        Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(Modifier.size(48.dp).background(colors.tertiary, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(R.drawable.ic_quizz_trophy),
-                    contentDescription = null,
-                    modifier = Modifier.size(30.dp),
-                    tint = colors.onTertiary,
-                )
-            }
-            Text(stringResource(R.string.entry_completed), style = MaterialTheme.typography.titleLarge)
-        }
+        Text(
+            stringResource(R.string.entry_completed),
+            color = colors.onSurface,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }

@@ -14,8 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzConfirmationDialog
+import com.quizzgame.core.designsystem.mobile.QuizzMobileLayout
 import com.quizzgame.core.designsystem.mobile.QuizzScreenScaffold
 import com.quizzgame.core.designsystem.mobile.QuizzTopBar
 import com.quizzgame.feature.room.mobile.R
@@ -44,7 +44,8 @@ internal fun MobileLobbyContent(
         },
     ) { inset ->
         Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
-            val modifier = Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)
+            val modifier = Modifier.widthIn(max = QuizzMobileLayout.contentWidth).fillMaxSize()
+                .padding(horizontal = QuizzMobileLayout.pageGutter)
             when {
                 showLobby && state.snapshot != null -> {
                     MobileLobbyReadyContent(state, onIntent, onRetry, back, modifier)
