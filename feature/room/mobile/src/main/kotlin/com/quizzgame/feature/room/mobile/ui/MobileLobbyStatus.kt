@@ -51,13 +51,14 @@ internal fun MobileLobbyStatus(state: MobileLobbyState, onBack: () -> Unit, onRe
         return
     }
     if (state.gameStarted) {
-        MobileLobbyStatusPage(
-            stringResource(RoomR.string.room_started),
-            stringResource(R.string.room_started_description),
-            QuizzStatusIcon.CATALOG,
-        ) {
-            commandNotice?.let { MobileLobbyNotice(it, onRetry) }
-        }
+        MobileLobbyLaunch(
+            started = true,
+            actions = if (commandNotice != null) {
+                { MobileLobbyNotice(commandNotice, onRetry) }
+            } else {
+                null
+            },
+        )
         return
     }
     when (val stream = state.stream) {
@@ -108,7 +109,7 @@ private fun MobileLobbyStatusPage(
     message: String,
     icon: QuizzStatusIcon,
     tone: QuizzNoticeTone = QuizzNoticeTone.NEUTRAL,
-    actions: @Composable () -> Unit = {},
+    actions: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         QuizzStatusContent(
@@ -116,24 +117,22 @@ private fun MobileLobbyStatusPage(
             icon = icon,
             tone = tone,
             actions = actions,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    title,
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    message,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        ) { MobileLobbyStatusCopy(title, message) }
     }
+}
+
+@Composable
+internal fun MobileLobbyStatusCopy(title: String, message: String) {
+    Text(
+        title,
+        Modifier.semantics { heading() },
+        style = MaterialTheme.typography.headlineMedium,
+        textAlign = TextAlign.Center,
+    )
+    Text(
+        message,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
 }

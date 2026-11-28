@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzStatusContent
@@ -24,6 +26,7 @@ internal fun MobileFeedEmpty(onRefresh: () -> Unit, modifier: Modifier = Modifie
         }) {
             Text(
                 stringResource(R.string.feed_empty),
+                Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )

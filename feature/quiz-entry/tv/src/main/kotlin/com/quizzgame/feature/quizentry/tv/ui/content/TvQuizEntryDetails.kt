@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -17,9 +20,11 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.media.QuizzTvBadge
 import com.quizzgame.core.designsystem.tv.media.QuizzTvBadgeStyle
 import com.quizzgame.core.designsystem.tv.media.readableColor
+import com.quizzgame.core.ui.QuizzFavoriteMark
 import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.quizentry.tv.R
+import com.quizzgame.feature.quizentry.tv.ui.tags.TvQuizEntryTags
 import com.quizzgame.shared.catalog.domain.entity.QuizEntry
 import com.quizzgame.core.ui.R as UiR
 
@@ -27,15 +32,7 @@ import com.quizzgame.core.ui.R as UiR
 internal fun TvQuizEntryDetails(entry: QuizEntry) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.heightIn(min = QuizzTvLayout.badgeHeight.dp)) {
-        entry.badge?.let {
-            QuizzTvBadge(
-                it.text,
-                it.live,
-                foreground = it.foreground,
-                background = it.background,
-                style = QuizzTvBadgeStyle.EMPHASIZED,
-            )
-        }
+        TvQuizEntryLabels(entry)
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
@@ -58,8 +55,37 @@ internal fun TvQuizEntryDetails(entry: QuizEntry) {
         entry.durationSeconds?.let {
             EntryMetadata(UiR.drawable.ic_quizz_clock, stringResource(R.string.quiz_entry_duration, (it + 59) / 60))
         }
+    }
+    TvQuizEntryStatus(entry.user)
+}
+
+@Composable
+private fun TvQuizEntryLabels(entry: QuizEntry) {
+    val colors = MaterialTheme.colorScheme
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        entry.badge?.let {
+            QuizzTvBadge(
+                it.text,
+                it.live,
+                Modifier.align(Alignment.CenterVertically),
+                foreground = it.foreground,
+                background = it.background,
+                style = QuizzTvBadgeStyle.EMPHASIZED,
+            )
+        }
         if (entry.user.bookmarked) {
-            EntryMetadata(UiR.drawable.ic_quizz_bookmark, stringResource(R.string.quiz_entry_bookmarked))
+            Row(
+                Modifier.align(Alignment.CenterVertically).testTag(TvQuizEntryTags.FAVORITE),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                QuizzFavoriteMark(colors.tertiaryContainer, colors.onTertiaryContainer, contentDescription = null)
+                Text(
+                    stringResource(R.string.quiz_entry_bookmarked),
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }

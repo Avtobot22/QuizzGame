@@ -35,6 +35,7 @@ import com.quizzgame.core.ui.QuizzSceneIllustration
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusDimensions
 import com.quizzgame.core.ui.status.QuizzStatusIcon
+import com.quizzgame.core.ui.status.quizzStatusIconMotion
 import com.quizzgame.core.ui.tokens.QuizzDimensions
 
 @Composable
@@ -42,18 +43,20 @@ fun QuizzStatusContent(
     modifier: Modifier = Modifier,
     tone: QuizzNoticeTone = QuizzNoticeTone.NEUTRAL,
     icon: QuizzStatusIcon? = null,
-    actions: @Composable () -> Unit = {},
+    actions: (@Composable () -> Unit)? = null,
+    artwork: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
         Column(
-            modifier.widthIn(max = QuizzStatusDimensions.mobileWidth.dp)
-                .padding(24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier.widthIn(max = QuizzStatusDimensions.mobileWidth.dp).padding(QuizzStatusDimensions.padding.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            if (icon == QuizzStatusIcon.ROOM) {
+            if (artwork != null) {
+                artwork()
+            } else if (icon == QuizzStatusIcon.ROOM) {
                 QuizzConnectionIllustration(colors.primary, colors.tertiary, Modifier.size(180.dp))
             } else if (icon != null) {
                 QuizzSceneIllustration(colors.primary, colors.tertiary, Modifier.size(160.dp)) {
@@ -64,8 +67,15 @@ fun QuizzStatusContent(
                     )
                 }
             }
-            content()
-            Box(Modifier.padding(4.dp), contentAlignment = Alignment.Center) { actions() }
+            Column(
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = content,
+            )
+            if (actions != null) {
+                Box(contentAlignment = Alignment.Center) { actions() }
+            }
         }
     }
 }
@@ -106,7 +116,12 @@ fun QuizzNoticeBanner(
                     Modifier.size(30.dp).background(accent.copy(alpha = 0.11f), MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(icon.resource), null, Modifier.size(18.dp), tint = accent)
+                    Icon(
+                        painterResource(icon.resource),
+                        null,
+                        Modifier.size(18.dp).quizzStatusIconMotion(icon),
+                        tint = accent,
+                    )
                 }
             }
             Column(
@@ -158,7 +173,7 @@ fun QuizzStatusSymbol(
     Icon(
         painterResource(icon.resource),
         contentDescription = null,
-        modifier = modifier.size(QuizzStatusDimensions.mobileIcon.dp),
+        modifier = modifier.size(QuizzStatusDimensions.mobileIcon.dp).quizzStatusIconMotion(icon),
         tint = if (tone == QuizzNoticeTone.ERROR) {
             MaterialTheme.colorScheme.error
         } else {

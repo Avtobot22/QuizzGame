@@ -15,9 +15,11 @@
     <string name="room_all_ready">Everyone is ready</string>
     <string name="room_enough_players">Enough players have joined</string>
     <string name="room_roster_empty">Waiting for players</string>
+    <string name="room_roster_empty_compact">Waiting for players. Show them the room code.</string>
     <string name="room_roster_empty_description">Show players the room code so they can join on their phones.</string>
     <string name="room_started_description">Players are now in the game.</string>
-    <string name="room_create_again">Open a quiz to create a new room.</string>
+    <string name="room_starting_description">Players are connected. We’re getting the game ready.</string>
+    <string name="room_create_again">Open a game to create a new room.</string>
     <string name="room_host_account_changed">Create a new room with your current account.</string>
     <plurals name="room_more_players">
         <item quantity="one">%d more player needed</item>

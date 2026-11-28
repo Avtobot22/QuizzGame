@@ -1,6 +1,6 @@
 package com.quizzgame.core.ui.tokens
 
-/** Размеры символов входа и элементов профиля в dp. */
+/** Размеры иллюстраций форм, пиктограмм действий и аватаров в dp. */
 object QuizzIdentityDimensions {
     const val mobileArtwork = 76f
     const val mobileArtworkIcon = 34f

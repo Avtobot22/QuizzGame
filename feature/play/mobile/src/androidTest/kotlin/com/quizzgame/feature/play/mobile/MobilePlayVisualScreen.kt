@@ -14,6 +14,7 @@ import java.io.File
 internal class MobilePlayVisualScreen(private val provider: SemanticsNodeInteractionsProvider) :
     ComposeScreen<MobilePlayVisualScreen>(provider) {
     fun tag(value: String) = KNode(provider) { hasTestTag(value) }
+    fun text(value: String) = KNode(provider) { hasText(value) }
     fun bounds(tag: String): Rect = provider.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
     fun capture(tag: String, name: String) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

@@ -1,5 +1,7 @@
 package com.quizzgame.feature.room.mobile.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -22,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzNoticeBanner
+import com.quizzgame.core.designsystem.mobile.QuizzStatusSymbol
+import com.quizzgame.core.ui.status.QUIZZ_STATUS_CHANGE_MS
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.room.mobile.R
@@ -56,6 +62,11 @@ internal fun MobileRosterHeading(count: String?) {
 internal fun MobileRoomPlayer(player: RoomParticipant, self: Boolean) {
     val colors = MaterialTheme.colorScheme
     val ready = player.ready && player.connection == RoomConnection.CONNECTED
+    val statusColor = animateColorAsState(
+        targetValue = if (ready) colors.primaryContainer else colors.surfaceContainerHighest,
+        animationSpec = tween(QUIZZ_STATUS_CHANGE_MS),
+        label = "player-readiness-background",
+    )
     val name = if (self) stringResource(R.string.room_self, player.displayName) else player.displayName
     Surface(
         Modifier.fillMaxWidth().testTag(MobileLobbyTags.player(player.id.toString())),
@@ -88,15 +99,19 @@ internal fun MobileRoomPlayer(player: RoomParticipant, self: Boolean) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Surface(
-                shape = CircleShape,
-                color = if (ready) colors.primaryContainer else colors.surfaceContainerHighest,
-                contentColor = if (ready) colors.onPrimaryContainer else colors.onSurfaceVariant,
+            Row(
+                Modifier.clip(CircleShape).drawBehind { drawRect(statusColor.value) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (player.connection == RoomConnection.RECONNECTING) {
+                    QuizzStatusSymbol(QuizzStatusIcon.SYNC, Modifier.size(12.dp))
+                }
                 Text(
                     stringResource(player.statusLabel()),
-                    Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,
+                    color = if (ready) colors.onPrimaryContainer else colors.onSurfaceVariant,
                 )
             }
         }

@@ -13,13 +13,14 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.ui.tokens.QuizzIdentityDimensions
 
 /** Выравнивает декоративную иконку и видимую подпись по центру. */
 @Composable
 fun QuizzIconLabel(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
-    iconSize: Dp = 20.dp,
+    iconSize: Dp = QuizzIdentityDimensions.actionIcon.dp,
     gap: Dp = 8.dp,
     tint: Color = Color.Unspecified,
     alignment: Alignment.Horizontal = Alignment.CenterHorizontally,

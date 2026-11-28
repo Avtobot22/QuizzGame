@@ -21,10 +21,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.ui.status.quizzMotionEnabled
 import com.quizzgame.core.ui.tokens.QuizzBrandLoadingDimensions
 import kotlin.math.PI
 import kotlin.math.cos
@@ -58,7 +57,7 @@ fun QuizzBrandLoading(
     size: QuizzBrandLoadingSize = QuizzBrandLoadingSize.COMPACT,
 ) {
     val expanded = size == QuizzBrandLoadingSize.EXPANDED
-    val motionEnabled = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor != 0f
+    val motionEnabled = quizzMotionEnabled()
     val phase = brandPhase(motionEnabled, expanded)
     val entrance = remember { Animatable(0f) }
 

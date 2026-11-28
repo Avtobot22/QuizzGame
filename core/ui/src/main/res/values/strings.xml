@@ -1,4 +1,7 @@
 <resources>
+    <string name="quizz_action_play">Играть</string>
+    <string name="quizz_action_sign_in">Войти</string>
+    <string name="quizz_sign_in_required">Требуется вход</string>
     <string name="quizz_brand_name" translatable="false">QuizzGame</string>
     <string name="quizz_status_waiting">Ожидание</string>
     <string name="quizz_status_approved">Подтверждено</string>

@@ -31,8 +31,11 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                     val pending = latest.value.authReturn
                     val quiz = pending?.target as? AuthReturnTarget.QuizEntry
                     LaunchedEffect(pending?.id) {
-                        if (quiz != null && current.value.openInFeed(QuizEntryRoute(quiz.entryId))) {
-                            latest.value.acknowledgeReturn(pending.id)
+                        if (quiz != null) {
+                            val requestId = pending.id.toString().takeIf { quiz.playAfterSignIn }
+                            if (current.value.openInFeed(QuizEntryRoute(quiz.entryId, requestId))) {
+                                latest.value.acknowledgeReturn(pending.id)
+                            }
                         }
                     }
                     val settingsRequested = latest.value.openSettings
@@ -62,8 +65,11 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                     TvQuizEntryScreen(
                         route.entryId,
                         current.value.back,
-                        onSignIn = { latest.value.onAuthFor(AuthReturnTarget.QuizEntry(route.entryId)) },
+                        onSignIn = { playAfterSignIn ->
+                            latest.value.onAuthFor(AuthReturnTarget.QuizEntry(route.entryId, playAfterSignIn))
+                        },
                         authenticated = latest.value.authenticated,
+                        playRequestId = route.playRequestId,
                         onLobby = { current.value.open(TvLobbyRoute(it)) },
                     )
                 }

@@ -48,11 +48,7 @@ internal fun TvLobbyStatus(state: TvLobbyState, onBack: () -> Unit, onRetry: () 
         return
     }
     if (state.gameStarted) {
-        TvLobbyStatusPage(
-            stringResource(RoomR.string.room_started),
-            stringResource(R.string.room_started_description),
-            QuizzStatusIcon.CATALOG,
-        )
+        TvLobbyLaunch(started = true)
         return
     }
     when (val stream = state.stream) {
@@ -100,12 +96,14 @@ private fun TvLobbyStatusPage(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             icon = icon,
             tone = tone,
-            actions = {
-                if (onBack != null) {
+            actions = if (onBack != null) {
+                {
                     QuizzTvButton(onBack, Modifier.focusRequester(focus), style = QuizzTvButtonStyle.SECONDARY) {
                         Text(stringResource(RoomR.string.room_back))
                     }
                 }
+            } else {
+                null
             },
         ) { QuizzTvStatusCopy(title, message) }
     }

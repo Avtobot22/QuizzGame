@@ -24,7 +24,7 @@ import org.junit.runners.Parameterized
 import java.io.File
 
 @RunWith(Parameterized::class)
-class TvLobbyVisualTest(private val index: Int) {
+class TvLobbyVisualTest(private val index: Int, private val compact: Boolean) {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -33,14 +33,20 @@ class TvLobbyVisualTest(private val index: Int) {
         val state = TvLobbyPreviewProvider().values.elementAt(index)
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
-                QuizzTvPreviewScreen(Modifier.size(960.dp, 540.dp)) {
+                val viewport = if (compact) Modifier.size(820.dp, 360.dp) else Modifier.size(960.dp, 540.dp)
+                QuizzTvPreviewScreen(viewport) {
                     TvLobbyContent(state, {}, {})
                 }
             }
         }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = checkNotNull(context.getExternalFilesDir("visual-previews"))
-        File(directory, "tv-lobby-$index.png").outputStream().use { output ->
+        val name = when {
+            !compact -> "tv-lobby-$index.png"
+            index == 2 -> "tv-lobby-compact-empty.png"
+            else -> "tv-lobby-compact.png"
+        }
+        File(directory, name).outputStream().use { output ->
             val bitmap = compose.onNodeWithTag(TvLobbyTags.ROOT).captureToImage().asAndroidBitmap()
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
         }
@@ -48,9 +54,9 @@ class TvLobbyVisualTest(private val index: Int) {
 
     companion object {
         @JvmStatic
-        @Parameterized.Parameters(name = "state {0}")
+        @Parameterized.Parameters(name = "state {0}, compact {1}")
         fun states(): List<Array<Any>> = TvLobbyPreviewProvider().values.mapIndexed { index, _ ->
-            arrayOf<Any>(index)
-        }.toList()
+            arrayOf<Any>(index, false)
+        }.toList() + listOf(arrayOf<Any>(1, true), arrayOf<Any>(2, true))
     }
 }

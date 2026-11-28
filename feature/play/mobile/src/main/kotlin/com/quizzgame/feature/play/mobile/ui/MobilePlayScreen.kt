@@ -10,8 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -29,6 +31,7 @@ internal fun MobilePlayScreen(callbacks: MobilePlayCallbacks, draft: MobileJoinR
     val viewModel: MobilePlayViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onIntent = viewModel::onIntent
+    val haptic = LocalHapticFeedback.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, viewModel) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.observeIdentity() }
@@ -38,7 +41,17 @@ internal fun MobilePlayScreen(callbacks: MobilePlayCallbacks, draft: MobileJoinR
     }
     LaunchedEffect(state.destination) {
         val id = state.destination ?: return@LaunchedEffect
-        if (callbacks.openLobby(id.toString())) onIntent(MobilePlayIntent.NavigationHandled)
+        if (callbacks.openLobby(id.toString())) {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            onIntent(MobilePlayIntent.NavigationHandled)
+        }
+    }
+    LaunchedEffect(state.validation) {
+        when (state.validation) {
+            MobilePlayValidation.CODE, MobilePlayValidation.NICKNAME, MobilePlayValidation.QR_INVALID ->
+                haptic.performHapticFeedback(HapticFeedbackType.Reject)
+            else -> Unit
+        }
     }
     val onScan = mobilePlayScanner(onIntent)
     MobilePlayContent(state, onIntent, onScan = onScan, onSignIn = {

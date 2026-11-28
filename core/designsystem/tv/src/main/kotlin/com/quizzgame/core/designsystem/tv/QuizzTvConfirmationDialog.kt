@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.quizzgame.core.ui.R
+import com.quizzgame.core.ui.status.QuizzStatusIcon
 
 /**
  * Подтверждение произвольного действия. Confirm или Cancel доставляются один раз за показ.
@@ -45,6 +47,7 @@ fun QuizzTvConfirmationDialog(
     cancelLabel: String = stringResource(R.string.quizz_confirmation_cancel),
     enabled: Boolean = true,
     returnFocusRequester: FocusRequester? = null,
+    icon: QuizzStatusIcon? = null,
 ) {
     var completed by remember { mutableStateOf(false) }
     val dismiss = {
@@ -67,6 +70,14 @@ fun QuizzTvConfirmationDialog(
                 modifier = Modifier.padding(32.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
+                if (icon != null) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        colors = SurfaceDefaults.colors(containerColor = colors.secondaryContainer),
+                    ) {
+                        QuizzTvStatusSymbol(icon, Modifier.padding(12.dp).size(28.dp))
+                    }
+                }
                 Text(title, style = MaterialTheme.typography.headlineSmall)
                 Text(text, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                 ConfirmationActions(cancelLabel, confirmLabel, enabled && !completed, dismiss) {

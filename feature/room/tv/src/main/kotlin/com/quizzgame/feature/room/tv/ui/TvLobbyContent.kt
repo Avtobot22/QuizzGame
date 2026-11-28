@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.quizzgame.core.designsystem.tv.QuizzTvActionLabel
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
 import com.quizzgame.core.designsystem.tv.QuizzTvScreenScaffold
@@ -63,12 +64,8 @@ internal fun TvLobbyContent(
                 TvLobbyTopBar(state, onBack, returnFocus, closeFocus) {
                     confirmation = TvLobbyConfirmation.Close(closeFocus)
                 }
-                if (state.snapshot == null) {
-                    TvLobbySkeleton(Modifier.weight(1f))
-                } else {
-                    TvLobbyBody(state, onRetry, Modifier.weight(1f)) { player, focus ->
-                        confirmation = TvLobbyConfirmation.Kick(player, focus)
-                    }
+                TvLobbyBody(state, onRetry, Modifier.weight(1f)) { player, focus ->
+                    confirmation = TvLobbyConfirmation.Kick(player, focus)
                 }
             }
             TvEntryFocus(returnFocus)
@@ -106,12 +103,9 @@ private fun TvLobbyTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        QuizzTvButton(onBack, Modifier.focusRequester(backFocus), style = QuizzTvButtonStyle.QUIET) {
-            Icon(
-                painterResource(UiR.drawable.ic_quizz_back),
-                stringResource(RoomR.string.room_back),
-                Modifier.size(24.dp),
-            )
+        QuizzTvButton(onBack, Modifier.focusRequester(backFocus), style = QuizzTvButtonStyle.SECONDARY) {
+            Icon(painterResource(UiR.drawable.ic_quizz_back), null, Modifier.size(18.dp))
+            QuizzTvActionLabel(stringResource(RoomR.string.room_back), Modifier.padding(start = 8.dp))
         }
         Text(
             state.snapshot?.entry?.title ?: stringResource(RoomR.string.room_lobby),

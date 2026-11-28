@@ -12,10 +12,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -29,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.ui.status.quizzMotionEnabled
 
 @Composable
 fun QuizzSkeleton(
@@ -38,8 +37,7 @@ fun QuizzSkeleton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val motionEnabled = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor != 0f
-    val phase = skeletonPhase(motionEnabled)
+    val phase = skeletonPhase(quizzMotionEnabled())
     val appearance = remember(baseColor, highlightColor, phase) { SkeletonAppearance(baseColor, highlightColor, phase) }
     CompositionLocalProvider(LocalSkeletonAppearance provides appearance) {
         Box(

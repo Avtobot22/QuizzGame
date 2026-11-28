@@ -1,4 +1,7 @@
 <resources>
+    <string name="quizz_action_play">Play</string>
+    <string name="quizz_action_sign_in">Sign in</string>
+    <string name="quizz_sign_in_required">Sign-in required</string>
     <string name="quizz_status_waiting">Waiting</string>
     <string name="quizz_status_approved">Approved</string>
     <string name="quizz_status_expired">Expired</string>

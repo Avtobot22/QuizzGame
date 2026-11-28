@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzMobileLayout
@@ -26,6 +27,7 @@ import com.quizzgame.core.designsystem.mobile.QuizzMobileSkeleton
 import com.quizzgame.core.designsystem.mobile.QuizzSkeletonLine
 import com.quizzgame.core.ui.quizzSkeleton
 import com.quizzgame.feature.feed.mobile.R
+import com.quizzgame.feature.feed.mobile.ui.card.HERO_ASPECT_RATIO
 import com.quizzgame.feature.feed.mobile.ui.card.RailCopyPadding
 import com.quizzgame.feature.feed.mobile.ui.card.RailCopySpacing
 import com.quizzgame.feature.feed.mobile.ui.card.railBadgeHeight
@@ -35,7 +37,8 @@ import com.quizzgame.feature.feed.mobile.ui.card.railCardHeight
 internal fun MobileFeedSkeleton(modifier: Modifier = Modifier) {
     QuizzMobileSkeleton(stringResource(R.string.feed_loading), modifier.fillMaxSize()) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.verticalScroll(rememberScrollState())
+                .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             FeaturedSectionPlaceholder()
@@ -50,8 +53,11 @@ private fun FeaturedSectionPlaceholder() {
         QuizzSkeletonLine(Modifier.fillMaxWidth(0.42f).height(24.dp))
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column {
-                Box(Modifier.fillMaxWidth().aspectRatio(2f).quizzSkeleton(MaterialTheme.shapes.extraLarge))
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(HERO_ASPECT_RATIO).quizzSkeleton(RectangleShape))
+                Column(
+                    Modifier.padding(QuizzMobileLayout.pageGutter),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     QuizzSkeletonLine(Modifier.fillMaxWidth(0.55f).height(24.dp))
                     QuizzSkeletonLine(Modifier.fillMaxWidth(0.85f).height(32.dp))
                     QuizzSkeletonLine(Modifier.fillMaxWidth(0.65f).height(24.dp))
@@ -99,7 +105,7 @@ private fun FeedCardPlaceholder(modifier: Modifier) {
         Column {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(QuizzMobileLayout.COVER_ASPECT_RATIO)
-                    .quizzSkeleton(MaterialTheme.shapes.large),
+                    .quizzSkeleton(RectangleShape),
             )
             Column(
                 Modifier.padding(RailCopyPadding),
