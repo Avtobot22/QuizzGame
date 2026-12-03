@@ -25,4 +25,7 @@
         <item quantity="one">%d more player needed</item>
         <item quantity="other">%d more players needed</item>
     </plurals>
+    <string name="room_close_pending">Closing the room</string>
+    <string name="room_stay">Stay in the room</string>
+    <string name="room_transition_reconnecting">The game status will update when the connection returns.</string>
 </resources>

@@ -28,10 +28,6 @@ internal fun TvLobbyBody(
         return
     }
     val notice = state.notice()
-    if (state.live && room.phase == RoomPhase.STARTING && notice == null) {
-        TvLobbyLaunch(started = false, modifier = modifier)
-        return
-    }
     Row(modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         TvRoomInvite(room.join, Modifier.weight(TV_LOBBY_INVITE_WEIGHT))
         Column(Modifier.weight(TV_LOBBY_ROSTER_WEIGHT), verticalArrangement = Arrangement.spacedBy(12.dp)) {

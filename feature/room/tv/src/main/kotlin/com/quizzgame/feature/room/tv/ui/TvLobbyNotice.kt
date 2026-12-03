@@ -12,14 +12,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.quizzgame.core.designsystem.tv.QuizzTvActionLabel
-import com.quizzgame.core.designsystem.tv.QuizzTvButton
-import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
+import com.quizzgame.core.designsystem.tv.QuizzTvNoticeAction
 import com.quizzgame.core.designsystem.tv.QuizzTvNoticeBanner
-import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.room.tv.presentation.TvLobbyIntent
 import com.quizzgame.feature.room.tv.presentation.TvLobbyState
@@ -71,18 +67,22 @@ private fun NoticeCopy(notice: RoomLobbyNotice, modifier: Modifier = Modifier) {
 
 @Composable
 private fun RetryAction(onRetry: () -> Unit) {
-    QuizzTvButton(onRetry, modifier = Modifier.testTag(TvLobbyTags.RETRY), style = QuizzTvButtonStyle.QUIET) {
-        QuizzIconLabel(QuizzStatusIcon.SYNC.resource, iconSize = 18.dp, tint = LocalContentColor.current) {
-            QuizzTvActionLabel(stringResource(R.string.room_retry))
-        }
-    }
+    QuizzTvNoticeAction(
+        stringResource(R.string.room_retry),
+        onRetry,
+        Modifier.testTag(TvLobbyTags.RETRY),
+        icon = QuizzStatusIcon.SYNC,
+    )
 }
 
 internal fun TvLobbyState.notice(): RoomLobbyNotice? {
     val error = commandError ?: return reconnectingNotice(stream)
     val (title, icon) = when (error.command) {
         is TvLobbyIntent.Kick -> R.string.room_kick_failed to QuizzStatusIcon.REMOVE_PLAYER
-        TvLobbyIntent.Close   -> R.string.room_close_failed to QuizzStatusIcon.EXIT
+        TvLobbyIntent.Close -> {
+            val label = if (error.failure.uncertain) R.string.room_close_unconfirmed else R.string.room_close_failed
+            label to QuizzStatusIcon.EXIT
+        }
     }
     return commandFailureNotice(stream, error.failure, title, icon, live || error.command == TvLobbyIntent.Close)
 }

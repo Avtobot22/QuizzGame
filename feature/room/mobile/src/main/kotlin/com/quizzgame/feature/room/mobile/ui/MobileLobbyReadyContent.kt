@@ -24,6 +24,7 @@ import com.quizzgame.feature.room.mobile.presentation.MobileLobbyIntent
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyState
 import com.quizzgame.feature.room.mobile.ui.tags.MobileLobbyTags
 import com.quizzgame.shared.room.domain.entity.session.ParticipantId
+import com.quizzgame.shared.room.domain.entity.snapshot.RoomConnection
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomSnapshot
 import com.quizzgame.shared.room.presentation.RoomLobbyNotice
@@ -40,11 +41,7 @@ internal fun MobileLobbyReadyContent(
     val room = requireNotNull(state.snapshot)
     val notice = state.notice()
     Column(modifier) {
-        if (state.live && room.phase == RoomPhase.STARTING && notice == null) {
-            MobileLobbyLaunch(started = false, modifier = Modifier.weight(1f))
-        } else {
-            MobileLobbyRoster(room, state.self, state.gameInfo, notice, onRetry, Modifier.weight(1f))
-        }
+        MobileLobbyRoster(room, state.self, state.gameInfo, notice, onRetry, Modifier.weight(1f))
         MobileLobbyActions(state, room, onCommand, onLeave)
     }
 }
@@ -69,13 +66,18 @@ private fun MobileLobbyRoster(
         }
         item(key = "roster_title") {
             val count = stringResource(RoomR.string.room_count, room.players.size, room.capacity.maxPlayers)
-            MobileRosterHeading(count)
+            val readyCount = if (notice == null && room.players.isNotEmpty()) {
+                room.players.count { it.ready && it.connection == RoomConnection.CONNECTED }
+            } else {
+                null
+            }
+            MobileRosterHeading(count, readyCount)
         }
         if (room.players.isEmpty()) {
             item(key = "roster_empty") { MobileRosterEmpty() }
         }
         items(room.players, key = { it.id.toString() }) { player ->
-            MobileRoomPlayer(player, player.id == self)
+            MobileRoomPlayer(player, player.id == self, Modifier.animateItem())
         }
     }
 }

@@ -54,6 +54,6 @@ class MobileLobbyVisualTest(private val index: Int, private val dark: Boolean, p
         @Parameterized.Parameters(name = "state {0}, dark {1}, font {2}")
         fun states(): List<Array<Any>> = MobileLobbyPreviewProvider().values.mapIndexed { index, _ ->
             arrayOf<Any>(index, false, 1f)
-        }.toList() + listOf(0, 1, 3, 8, 12, 13).map { index -> arrayOf<Any>(index, true, 1.6f) }
+        }.toList() + listOf(4, 9, 13, 15, 16).map { index -> arrayOf<Any>(index, true, 1.6f) }
     }
 }

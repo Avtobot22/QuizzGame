@@ -11,7 +11,6 @@
     <string name="room_starting_description">Вы в комнате. Дождитесь начала игры на телевизоре.</string>
     <string name="room_to_play">В раздел «Играть»</string>
     <string name="room_open_from_play">Откройте комнату снова из раздела «Играть».</string>
-    <string name="room_try_open_again">Попробуйте открыть комнату ещё раз.</string>
     <plurals name="room_game_questions">
         <item quantity="one">%d вопрос</item>
         <item quantity="few">%d вопроса</item>
@@ -24,4 +23,8 @@
         <item quantity="many">≈ %d мин</item>
         <item quantity="other">≈ %d мин</item>
     </plurals>
+    <string name="room_ready_count">Готовы: %1$d</string>
+    <string name="room_leave_pending">Выходим из комнаты</string>
+    <string name="room_stay">Остаться в комнате</string>
+    <string name="room_transition_reconnecting">Обновим состояние игры, когда связь восстановится.</string>
 </resources>

@@ -22,7 +22,8 @@ import com.quizzgame.feature.room.mobile.R
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyIntent
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyState
 import com.quizzgame.feature.room.mobile.ui.tags.MobileLobbyTags
-import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
+import com.quizzgame.shared.room.presentation.RoomTransitionStage
+import com.quizzgame.shared.room.presentation.transitionStage
 import com.quizzgame.shared.room.R as RoomR
 
 @Composable
@@ -33,27 +34,20 @@ internal fun MobileLobbyContent(
 ) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     val inRoom = state.self != null && state.endReason == null
-    val back = { if (inRoom) confirm = true else onBack() }
-    val onRetry = { onIntent(MobileLobbyIntent.Retry) }
-    val showLobby = !state.gameStarted && (state.snapshot != null || state.stream == RoomStreamState.Connecting)
-    BackHandler { back() }
-    QuizzScreenScaffold(
-        Modifier.testTag(MobileLobbyTags.ROOT),
-        topBar = {
-            if (showLobby) QuizzTopBar(stringResource(RoomR.string.room_lobby), onBack = back)
-        },
-    ) { inset ->
-        Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
-            val modifier = Modifier.widthIn(max = QuizzMobileLayout.contentWidth).fillMaxSize()
-                .padding(horizontal = QuizzMobileLayout.pageGutter)
-            when {
-                showLobby && state.snapshot != null -> {
-                    MobileLobbyReadyContent(state, onIntent, onRetry, back, modifier)
-                }
-                showLobby -> MobileLobbySkeleton(modifier)
-                else -> MobileLobbyStatus(state, back, onRetry)
-            }
+    val back = {
+        when {
+            state.exiting -> Unit
+            inRoom -> confirm = true
+            else -> onBack()
         }
+    }
+    val stage = state.stream.transitionStage()
+    val showTransition = state.exiting || state.endReason == null && stage != null
+    BackHandler { back() }
+    if (showTransition) {
+        MobileLobbyLaunch(state, stage ?: RoomTransitionStage.PREPARING, back, onIntent)
+    } else {
+        MobileLobbyScaffold(state, back, onIntent)
     }
     if (confirm && inRoom) {
         QuizzConfirmationDialog(
@@ -67,5 +61,30 @@ internal fun MobileLobbyContent(
             enabled = !state.sending,
             confirmLabel = stringResource(R.string.room_leave),
         )
+    }
+}
+
+@Composable
+private fun MobileLobbyScaffold(state: MobileLobbyState, onBack: () -> Unit, onIntent: (MobileLobbyIntent) -> Unit) {
+    val showLobby = state.endReason == null
+    QuizzScreenScaffold(
+        Modifier.testTag(MobileLobbyTags.ROOT),
+        topBar = { if (showLobby) QuizzTopBar(stringResource(RoomR.string.room_lobby), onBack = onBack) },
+    ) { inset ->
+        Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
+            val modifier = Modifier.widthIn(max = QuizzMobileLayout.contentWidth).fillMaxSize()
+                .padding(horizontal = QuizzMobileLayout.pageGutter)
+            when {
+                !showLobby -> MobileLobbyStatus(state, onBack)
+                state.snapshot != null -> MobileLobbyReadyContent(
+                    state,
+                    onIntent,
+                    onRetry = { onIntent(MobileLobbyIntent.RetryCommand) },
+                    onLeave = onBack,
+                    modifier = modifier,
+                )
+                else -> MobileLobbySkeleton(modifier)
+            }
+        }
     }
 }

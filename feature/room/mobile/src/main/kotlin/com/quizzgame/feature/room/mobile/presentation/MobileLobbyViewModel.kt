@@ -8,6 +8,10 @@ import com.quizzgame.shared.room.domain.entity.command.RoomCommand
 import com.quizzgame.shared.room.domain.entity.result.RoomResult
 import com.quizzgame.shared.room.domain.entity.session.RoomId
 import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
+import com.quizzgame.shared.room.domain.entity.session.endReason
+import com.quizzgame.shared.room.domain.entity.session.gameStarted
+import com.quizzgame.shared.room.domain.entity.session.visibleSnapshot
+import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.shared.room.domain.usecase.ObserveRoomLobbyUseCase
 import com.quizzgame.shared.room.domain.usecase.SendRoomCommandUseCase
 import com.quizzgame.shared.room.presentation.RoomLobbyCommandError
@@ -43,9 +47,14 @@ internal class MobileLobbyViewModel @AssistedInject constructor(
         when (intent) {
             is MobileLobbyIntent.Command -> send(intent)
             MobileLobbyIntent.Retry -> {
-                val error = current.commandError
-                if (error?.failure?.uncertain == true) send(error.command) else restarts.value++
+                updateState { it.copy(commandError = null) }
+                restarts.value++
             }
+            MobileLobbyIntent.RetryCommand -> {
+                current.commandError?.takeIf { it.failure.uncertain && (current.live || it == current.exitError) }
+                    ?.let { send(it.command) }
+            }
+            MobileLobbyIntent.DismissCommandError -> updateState { it.copy(commandError = null) }
         }
     }
 
@@ -55,7 +64,7 @@ internal class MobileLobbyViewModel @AssistedInject constructor(
     }
 
     private suspend fun observeGameInfo() {
-        state.map { it.snapshot?.entry?.id }.distinctUntilChanged().collectLatest { id ->
+        state.map { it.entry?.id }.distinctUntilChanged().collectLatest { id ->
             if (id == null || id == loadedGameId) return@collectLatest
             val entry = (loadQuizEntryUseCase(id.toString()) as? QuizEntryResult.Loaded)?.content
             loadedGameId = id
@@ -66,10 +75,11 @@ internal class MobileLobbyViewModel @AssistedInject constructor(
                     description = description ?: subtitle,
                     questionCount = it.questionCount,
                     durationSeconds = it.durationSeconds,
+                    cover = it.cover,
                 )
             }
             updateState { current ->
-                if (current.snapshot?.entry?.id == id) current.copy(gameInfo = info) else current
+                if (current.entry?.id == id) current.copy(gameInfo = info) else current
             }
         }
     }
@@ -78,10 +88,24 @@ internal class MobileLobbyViewModel @AssistedInject constructor(
         if (state.value.endReason != null) return
         observeRoomLobbyUseCase(roomId).collect { result ->
             when (result) {
-                is RoomResult.Failed -> updateState { it.copy(stream = RoomStreamState.Failed(result.failure)) }
+                is RoomResult.Failed -> updateState {
+                    it.copy(stream = RoomStreamState.Failed(result.failure), commandError = null)
+                }
                 is RoomResult.Success -> {
                     val lobby = result.value
-                    updateState { it.copy(stream = lobby.stream, self = lobby.self) }
+                    updateState { current ->
+                        current.copy(
+                            stream = lobby.stream,
+                            self = lobby.self,
+                            lastEntry = lobby.stream.visibleSnapshot?.entry ?: current.lastEntry,
+                            commandError = when {
+                                lobby.stream.endReason != null -> null
+                                lobby.stream.gameStarted -> current.exitError
+                                lobby.stream.visibleSnapshot?.phase == RoomPhase.LOBBY -> current.commandError
+                                else -> current.exitError
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -92,14 +116,16 @@ internal class MobileLobbyViewModel @AssistedInject constructor(
             is MobileLobbyIntent.SetReady -> RoomCommand.Ready(intent.ready)
             MobileLobbyIntent.Leave        -> RoomCommand.Leave
         }
-        updateState { it.copy(sending = true, commandError = null) }
+        updateState { it.copy(pendingCommand = intent, commandError = null) }
         viewModelScope.launch {
             val result = sendRoomCommandUseCase(roomId, command)
             val failure = (result as? RoomResult.Failed)?.failure
-            updateState {
-                it.copy(
-                    sending = false,
-                    commandError = failure?.let { RoomLobbyCommandError(intent, it) },
+            updateState { current ->
+                val inLobby = !current.gameStarted && current.snapshot?.phase == RoomPhase.LOBBY
+                val canShowError = current.endReason == null && (intent == MobileLobbyIntent.Leave || inLobby)
+                current.copy(
+                    pendingCommand = null,
+                    commandError = failure?.takeIf { canShowError }?.let { RoomLobbyCommandError(intent, it) },
                     exited = intent == MobileLobbyIntent.Leave && result is RoomResult.Success,
                 )
             }

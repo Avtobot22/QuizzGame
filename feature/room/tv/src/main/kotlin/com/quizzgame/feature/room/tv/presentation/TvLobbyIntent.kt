@@ -4,6 +4,8 @@ import com.quizzgame.shared.room.domain.entity.session.ParticipantId
 
 internal sealed interface TvLobbyIntent {
     data object Retry : TvLobbyIntent
+    data object RetryCommand : TvLobbyIntent
+    data object DismissCommandError : TvLobbyIntent
     sealed interface Command : TvLobbyIntent
 
     data class Kick(val participantId: ParticipantId) : Command

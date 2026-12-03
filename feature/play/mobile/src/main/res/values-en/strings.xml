@@ -27,4 +27,7 @@
     <string name="play_signed_in_as">Joining as %1$s</string>
     <string name="play_loading_profile">Loading your profile…</string>
     <string name="play_account_changed">Your account changed. Try again.</string>
+    <string name="play_join">Join game</string>
+    <string name="play_or">or</string>
+    <string name="play_suggest_nickname">Suggest a nickname</string>
 </resources>

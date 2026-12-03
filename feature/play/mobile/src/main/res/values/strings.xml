@@ -27,4 +27,7 @@
     <string name="play_signed_in_as">Вы войдёте как %1$s</string>
     <string name="play_loading_profile">Загружаем профиль…</string>
     <string name="play_account_changed">Аккаунт сменился. Попробуйте ещё раз.</string>
+    <string name="play_join">Присоединиться</string>
+    <string name="play_or">или</string>
+    <string name="play_suggest_nickname">Предложить ник</string>
 </resources>

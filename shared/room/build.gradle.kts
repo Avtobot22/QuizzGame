@@ -11,6 +11,7 @@ dependencies {
     api(projects.core.session)
     implementation(projects.core.coroutines)
     api(projects.core.ui)
+    api(projects.shared.catalog)
     implementation(projects.core.network)
     implementation(projects.shared.account)
     implementation(libs.kotlinx.serialization.json)

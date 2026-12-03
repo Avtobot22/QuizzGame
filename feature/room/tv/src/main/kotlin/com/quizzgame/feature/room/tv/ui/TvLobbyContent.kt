@@ -1,5 +1,6 @@
 package com.quizzgame.feature.room.tv.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,9 @@ import com.quizzgame.feature.room.tv.R
 import com.quizzgame.feature.room.tv.presentation.TvLobbyIntent
 import com.quizzgame.feature.room.tv.presentation.TvLobbyState
 import com.quizzgame.feature.room.tv.ui.tags.TvLobbyTags
-import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
+import com.quizzgame.shared.room.domain.entity.snapshot.RoomParticipant
+import com.quizzgame.shared.room.presentation.RoomTransitionStage
+import com.quizzgame.shared.room.presentation.transitionStage
 import com.quizzgame.core.ui.R as UiR
 import com.quizzgame.shared.room.R as RoomR
 
@@ -49,45 +52,86 @@ internal fun TvLobbyContent(
 ) {
     val returnFocus = remember { FocusRequester() }
     val closeFocus = remember { FocusRequester() }
-    val onRetry = { onIntent(TvLobbyIntent.Retry) }
-    val showLobby = !state.gameStarted && (state.snapshot != null || state.stream == RoomStreamState.Connecting)
+    val stage = state.stream.transitionStage()
+    val showTransition = state.exiting || state.endReason == null && stage != null
+    val showLobby = state.endReason == null && !showTransition
     var confirmation by remember { mutableStateOf<TvLobbyConfirmation?>(null) }
-    QuizzTvScreenScaffold(Modifier.testTag(TvLobbyTags.ROOT)) {
-        if (showLobby) {
-            Column(
-                Modifier.fillMaxSize().padding(
-                    horizontal = QuizzTvLayout.screenInset.dp,
-                    vertical = QuizzTvLayout.verticalInset.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                TvLobbyTopBar(state, onBack, returnFocus, closeFocus) {
-                    confirmation = TvLobbyConfirmation.Close(closeFocus)
-                }
-                TvLobbyBody(state, onRetry, Modifier.weight(1f)) { player, focus ->
-                    confirmation = TvLobbyConfirmation.Kick(player, focus)
-                }
+    val onClose = { confirmation = TvLobbyConfirmation.Close(closeFocus) }
+    BackHandler(enabled = state.exiting || state.exitError != null && showTransition) {
+        if (!state.exiting) onIntent(TvLobbyIntent.DismissCommandError)
+    }
+    if (showTransition) {
+        TvLobbyLaunch(state, stage ?: RoomTransitionStage.PREPARING, onBack, onIntent, closeFocus, onClose)
+    } else {
+        QuizzTvScreenScaffold(Modifier.testTag(TvLobbyTags.ROOT)) {
+            if (showLobby) {
+                TvLobbyPane(
+                    state,
+                    onBack,
+                    onIntent,
+                    returnFocus,
+                    closeFocus,
+                    onClose,
+                ) { player, focus -> confirmation = TvLobbyConfirmation.Kick(player, focus) }
+            } else {
+                TvLobbyStatus(state, onBack)
             }
-            TvEntryFocus(returnFocus)
-        } else {
-            TvLobbyStatus(state, onBack, onRetry)
         }
     }
-    val selected = confirmation
+    LobbyConfirmation(
+        confirmation,
+        state,
+        onDismiss = { confirmation = null },
+        onFocus = { if (showLobby) returnFocus.requestFocus() },
+        onIntent = onIntent,
+    )
+}
+
+@Composable
+private fun LobbyConfirmation(
+    selected: TvLobbyConfirmation?,
+    state: TvLobbyState,
+    onDismiss: () -> Unit,
+    onFocus: () -> Unit,
+    onIntent: (TvLobbyIntent) -> Unit,
+) {
     val canConfirm = selected?.allowedBy(state) == true
     LaunchedEffect(selected, canConfirm) {
         if (selected != null && !canConfirm) {
-            confirmation = null
-            if (showLobby) returnFocus.requestFocus()
+            onDismiss()
+            onFocus()
         }
     }
     if (selected != null && canConfirm) {
-        TvLobbyDialog(selected, onDismiss = { confirmation = null }) { command ->
-            confirmation = null
-            if (showLobby) returnFocus.requestFocus()
+        TvLobbyDialog(selected, onDismiss = onDismiss) { command ->
+            onDismiss()
+            onFocus()
             onIntent(command)
         }
     }
+}
+
+@Composable
+private fun TvLobbyPane(
+    state: TvLobbyState,
+    onBack: () -> Unit,
+    onIntent: (TvLobbyIntent) -> Unit,
+    returnFocus: FocusRequester,
+    closeFocus: FocusRequester,
+    onClose: () -> Unit,
+    onManage: (RoomParticipant, FocusRequester) -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().padding(
+            horizontal = QuizzTvLayout.screenInset.dp,
+            vertical = QuizzTvLayout.verticalInset.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        TvLobbyTopBar(state, onBack, returnFocus, closeFocus, onClose)
+        TvLobbyBody(state, { onIntent(TvLobbyIntent.RetryCommand) }, Modifier.weight(1f), onManage)
+    }
+    TvEntryFocus(returnFocus)
 }
 
 @Composable

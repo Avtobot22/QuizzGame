@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,7 +35,7 @@ import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.core.ui.R as UiR
 import com.quizzgame.shared.room.R as RoomR
 
-internal val MobileLobbyHeroHeight = 168.dp
+internal val MobileLobbyHeroHeight = 132.dp
 private const val SECONDS_PER_MINUTE = 60
 
 @Composable
@@ -45,10 +43,10 @@ internal fun MobileLobbyHero(title: String, phase: RoomPhase, gameInfo: MobileLo
     val colors = MaterialTheme.colorScheme
     val tint = lerp(colors.surfaceContainer, colors.primaryContainer, 0.46f)
     Column(
-        Modifier.fillMaxWidth().heightIn(min = MobileLobbyHeroHeight)
+        Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
             .background(Brush.linearGradient(listOf(tint, colors.surfaceContainerLow)))
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -99,19 +97,8 @@ private fun MobileLobbyGameMetadata(info: MobileLobbyGameInfo) {
 @Composable
 private fun MobileGameFact(@DrawableRes icon: Int, label: String) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        color = colors.surfaceContainerLowest.copy(alpha = 0.8f),
-        contentColor = colors.onSurfaceVariant,
-        shape = MaterialTheme.shapes.small,
-    ) {
-        QuizzIconLabel(
-            icon,
-            Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-            iconSize = 15.dp,
-            tint = colors.primary,
-        ) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-        }
+    QuizzIconLabel(icon, iconSize = 16.dp, tint = colors.onSurfaceVariant) {
+        Text(label, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
     }
 }
 

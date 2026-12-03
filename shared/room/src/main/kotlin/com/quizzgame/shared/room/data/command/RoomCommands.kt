@@ -17,6 +17,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicReference
 
 internal class RoomCommands(private val remote: RoomRemoteDataSource) {
@@ -44,6 +45,18 @@ internal class RoomCommands(private val remote: RoomRemoteDataSource) {
 
     fun cancel() {
         running.get()?.cancel()
+    }
+
+    suspend fun reconcileExit(
+        room: StoredRoom,
+        command: RoomCommand,
+        failure: RoomFailure,
+        isCurrent: suspend () -> Boolean,
+    ): RoomResult<RoomSnapshot>? {
+        if (!command.endsMembership() || failure.terminal) return null
+        if (!failure.uncertain && failure.reason !in ROOM_VERSION_CONFLICTS) return null
+        if (!isCurrent()) return null
+        return withTimeoutOrNull(EXIT_RECONCILE_TIMEOUT_MS) { remote.snapshot(room) }
     }
 
     private suspend fun execute(
@@ -85,3 +98,9 @@ internal class RoomCommands(private val remote: RoomRemoteDataSource) {
                 snapshot.phase == RoomPhase.LOBBY
     }
 }
+
+internal fun RoomCommand.endsMembership(): Boolean = this == RoomCommand.Close || this == RoomCommand.Leave
+
+internal val ROOM_VERSION_CONFLICTS = setOf(RoomFailureReason.STATE_CONFLICT, RoomFailureReason.VERSION_CONFLICT)
+
+private const val EXIT_RECONCILE_TIMEOUT_MS = 5_000L

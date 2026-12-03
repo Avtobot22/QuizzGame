@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.quizzgame.core.presentation.BaseViewModel
 import com.quizzgame.core.session.lifecycle.SessionState
 import com.quizzgame.shared.account.domain.entity.PlayerProfile
+import com.quizzgame.shared.account.domain.usecase.GeneratePlayerNicknameUseCase
 import com.quizzgame.shared.account.domain.usecase.LoadPlayerProfileUseCase
 import com.quizzgame.shared.room.domain.entity.admission.RoomJoinInput
 import com.quizzgame.shared.room.domain.entity.admission.RoomJoinLink
@@ -28,6 +29,7 @@ internal class MobilePlayViewModel @Inject constructor(
     private val observeActiveRoomUseCase: ObserveActiveRoomUseCase,
     private val links: RoomJoinLink,
     private val accounts: RoomAccountState,
+    private val generatePlayerNicknameUseCase: GeneratePlayerNicknameUseCase,
     private val loadPlayerProfileUseCase: LoadPlayerProfileUseCase,
 ) : BaseViewModel<MobilePlayState, MobilePlayIntent, Nothing>() {
     private var rateLimit: Job? = null
@@ -53,6 +55,9 @@ internal class MobilePlayViewModel @Inject constructor(
         when (intent) {
             is MobilePlayIntent.EditCode -> editCode(intent.value)
             is MobilePlayIntent.EditNickname -> editNickname(intent.value)
+            MobilePlayIntent.SuggestNickname -> {
+                if (state.value.identity == MobilePlayJoinIdentity.Guest) editNickname(generatePlayerNicknameUseCase())
+            }
             is MobilePlayIntent.RestoreDraft -> restoreDraft(intent)
             is MobilePlayIntent.Qr -> {
                 val code = links.codeFrom(intent.text)

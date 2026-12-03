@@ -13,6 +13,7 @@ data class RoomFailure(
 
 enum class RoomFailureReason {
     HOST_AUTH_REQUIRED,
+    PAYMENT_REQUIRED,
     PARTICIPANT_AUTH_REQUIRED,
     INVALID_TOKEN,
     FORBIDDEN,

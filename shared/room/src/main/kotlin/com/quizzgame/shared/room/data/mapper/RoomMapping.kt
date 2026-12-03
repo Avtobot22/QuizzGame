@@ -1,5 +1,6 @@
 package com.quizzgame.shared.room.data.mapper
 
+import com.quizzgame.shared.catalog.domain.entity.GameModeId
 import com.quizzgame.shared.room.data.dto.admission.CredentialDto
 import com.quizzgame.shared.room.data.dto.snapshot.InviteDto
 import com.quizzgame.shared.room.data.dto.snapshot.ParticipantDto
@@ -50,6 +51,7 @@ internal fun SnapshotDto.toDomain(role: RoomRole, links: RoomJoinLink): RoomSnap
         permissions = actions,
         expiresAt = roomInstant(expiresAt),
         join = join?.toDomain(links),
+        modeId = modeId?.let(::GameModeId),
     )
 }
 

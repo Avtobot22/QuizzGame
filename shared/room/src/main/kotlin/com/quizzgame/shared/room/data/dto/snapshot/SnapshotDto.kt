@@ -14,4 +14,5 @@ internal data class SnapshotDto(
     val permissions: PermissionsDto,
     val expiresAt: String,
     val join: InviteDto? = null,
+    val modeId: String? = null,
 )

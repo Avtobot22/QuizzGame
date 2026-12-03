@@ -35,4 +35,6 @@
     <string name="room_account_changed_description">Rejoin using your current account.</string>
     <string name="room_unavailable_description">Go back and try opening the room again.</string>
     <string name="room_reconnecting_description">The lobby will open when the connection is restored.</string>
+    <string name="room_leave_unconfirmed">Leaving the room wasn’t confirmed</string>
+    <string name="room_close_unconfirmed">Closing the room wasn’t confirmed</string>
 </resources>

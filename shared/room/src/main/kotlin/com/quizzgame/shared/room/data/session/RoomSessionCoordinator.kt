@@ -6,7 +6,9 @@ import com.quizzgame.core.error.failure.StorageKind
 import com.quizzgame.core.session.lifecycle.SessionState
 import com.quizzgame.shared.room.data.api.AcquiredRoom
 import com.quizzgame.shared.room.data.api.RoomRemoteDataSource
+import com.quizzgame.shared.room.data.command.ROOM_VERSION_CONFLICTS
 import com.quizzgame.shared.room.data.command.RoomCommands
+import com.quizzgame.shared.room.data.command.endsMembership
 import com.quizzgame.shared.room.data.storage.RoomCredentialStore
 import com.quizzgame.shared.room.data.storage.StoredRoom
 import com.quizzgame.shared.room.data.stream.RoomConnectionLoop
@@ -21,6 +23,7 @@ import com.quizzgame.shared.room.domain.entity.session.ParticipantId
 import com.quizzgame.shared.room.domain.entity.session.RoomId
 import com.quizzgame.shared.room.domain.entity.session.RoomSession
 import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
+import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomSnapshot
 import com.quizzgame.shared.room.domain.repository.RoomAccountState
 import kotlinx.coroutines.CoroutineScope
@@ -164,8 +167,10 @@ internal class RoomSessionCoordinator @Inject constructor(
 
             override suspend fun lastVersion(): Long = lock.withLock { current.latestVersion }
 
-            override suspend fun publish(value: RoomSnapshot, connected: Boolean) = lock.withLock {
-                if (currentConnection()) current.applySnapshot(value, connected)
+            override suspend fun publish(value: RoomSnapshot, connected: Boolean) {
+                lock.withLock {
+                    if (currentConnection()) current.applySnapshot(value, connected)?.let { end(current, it) }
+                }
             }
 
             override suspend fun started(event: RoomStreamEvent.Started) = lock.withLock {
@@ -187,16 +192,25 @@ internal class RoomSessionCoordinator @Inject constructor(
     }
 
     suspend fun sendCommand(id: RoomId, command: RoomCommand): RoomResult<Unit> = mutations.withLock {
-        val admitted = lock.withLock { room?.takeIf { it.saved.id == id && it.isValid(accountState.value) } }
-            ?: return@withLock expiredRoom()
-        val active = (admitted.state.value as? RoomStreamState.Active)?.snapshot
-        val result = commands.run(admitted.saved, active, command) {
+        val (admitted, snapshot) = lock.withLock admission@{
+            val current = room?.takeIf { it.saved.id == id && it.isValid(accountState.value) } ?: return@admission null
+            current to current.commandSnapshot(command)
+        } ?: return@withLock expiredRoom()
+        val isCurrent: suspend () -> Boolean = {
             lock.withLock { admitted === room && admitted.isValid(accountState.value) }
+        }
+        val result = commands.run(admitted.saved, snapshot, command, isCurrent)
+        val reconciled = if (result is RoomResult.Failed) {
+            commands.reconcileExit(admitted.saved, command, result.failure, isCurrent)
+        } else {
+            null
         }
         lock.withLock commit@{
             if (admitted !== room || !admitted.isValid(accountState.value)) {
                 return@commit closedCommandResult(command, admitted.state.value)
             }
+            admitted.applyExitSnapshot(reconciled)?.let { end(admitted, it) }
+            if (admitted !== room) return@commit closedCommandResult(command, admitted.state.value)
             applyCommandResult(admitted, command, result)
         }
     }
@@ -206,31 +220,39 @@ internal class RoomSessionCoordinator @Inject constructor(
         command: RoomCommand,
         result: RoomResult<RoomSnapshot?>,
     ): RoomResult<Unit> = when (result) {
-        is RoomResult.Failed -> {
-            val failure = result.failure
-            if (failure.terminal) {
-                end(admitted, requireNotNull(failure.reason))
-            } else if (failure.reason in CONFLICTS) {
+        is RoomResult.Failed -> when {
+            result.failure.terminal -> {
+                end(admitted, requireNotNull(result.failure.reason))
+                if (command.endsMembership()) closedCommandResult(command, admitted.state.value) else result
+            }
+            !command.endsMembership() && result.failure.reason in ROOM_VERSION_CONFLICTS -> {
                 stopConnection()
                 admitted.updateConnectionState(RoomStreamState.Reconnecting(admitted.snapshot))
                 if (admitted.attendance > 0) startConnection(admitted)
+                result
             }
-            result
+            else -> result
         }
 
         is RoomResult.Success -> {
             when (command) {
-                RoomCommand.Close, RoomCommand.Leave -> end(admitted, RoomFailureReason.CLOSED)
-                else -> result.value?.let {
-                    admitted.applySnapshot(it, admitted.state.value is RoomStreamState.Active)
+                RoomCommand.Close, RoomCommand.Leave -> {
+                    end(admitted, RoomFailureReason.CLOSED)
+                    closedCommandResult(command, admitted.state.value)
+                }
+                else -> {
+                    val reason = result.value?.let {
+                        admitted.applySnapshot(it, admitted.connected, provisional = command is RoomCommand.Start)
+                    }
+                    if (reason != null) end(admitted, reason)
+                    RoomResult.Success(Unit)
                 }
             }
-            RoomResult.Success(Unit)
         }
     }
 
     private suspend fun end(current: ActiveRoom, reason: RoomFailureReason) = withContext(NonCancellable) {
-        if (reason != RoomFailureReason.CLOSED) commands.cancel()
+        commands.cancel()
         room = null
         stopConnection()
         current.state.value = try {
@@ -252,34 +274,57 @@ internal class RoomSessionCoordinator @Inject constructor(
         val subscription = RoomLobbySubscription(saved.self, state.asStateFlow())
         var latestVersion = snapshot?.version ?: -1L
             private set
+        private var provisionalSnapshot = false
         var attendance = 0
+        val connected: Boolean
+            get() = when (val stream = state.value) {
+                is RoomStreamState.Active -> true
+                is RoomStreamState.Started -> stream.connected
+                else -> false
+            }
+
+        fun commandSnapshot(command: RoomCommand): RoomSnapshot? =
+            if (command.endsMembership()) snapshot else (state.value as? RoomStreamState.Active)?.snapshot
 
         fun isValid(account: SessionState): Boolean = saved.invalidReason(account) == null
 
-        fun applySnapshot(value: RoomSnapshot, connected: Boolean) {
-            if (value.version < latestVersion) return
-            latestVersion = value.version
-            val latest = snapshot?.takeIf { it.version == value.version } ?: value
-            snapshot = latest
-            updateConnectionState(
-                if (connected) RoomStreamState.Active(latest) else RoomStreamState.Reconnecting(latest),
-            )
+        fun applyExitSnapshot(result: RoomResult<RoomSnapshot>?): RoomFailureReason? = when (result) {
+            is RoomResult.Success -> applySnapshot(result.value, connected)
+            is RoomResult.Failed -> result.failure.reason.takeIf { result.failure.terminal }
+            null -> null
+        }
+
+        fun applySnapshot(value: RoomSnapshot, connected: Boolean, provisional: Boolean = false): RoomFailureReason? {
+            if (value.version < latestVersion) return null
+            val cached = snapshot?.takeIf { it.version == value.version && (!provisionalSnapshot || provisional) }
+            val latest = cached ?: value
+            val self = saved.self
+            val ended = when {
+                latest.phase == RoomPhase.CLOSED -> RoomFailureReason.CLOSED
+                self != null && latest.players.none { it.id == self } -> RoomFailureReason.REMOVED
+                else -> null
+            }
+            if (ended == null) {
+                latestVersion = latest.version
+                snapshot = latest
+                if (cached == null) provisionalSnapshot = provisional
+                updateConnectionState(
+                    if (connected) RoomStreamState.Active(latest) else RoomStreamState.Reconnecting(latest),
+                )
+            }
+            return ended
         }
 
         fun applyStarted(event: RoomStreamEvent.Started) {
             if (event.version < latestVersion) return
             latestVersion = event.version
-            state.value = RoomStreamState.Started(event.gameSessionId)
+            state.value = RoomStreamState.Started(event.gameSessionId, snapshot, connected = true)
         }
 
         fun updateConnectionState(next: RoomStreamState) {
-            if (state.value !is RoomStreamState.Started) state.value = next
+            val started = state.value as? RoomStreamState.Started
+            state.value = started?.copy(last = snapshot, connected = next is RoomStreamState.Active) ?: next
         }
-    }
-
-    private companion object {
-
-        val CONFLICTS = setOf(RoomFailureReason.STATE_CONFLICT, RoomFailureReason.VERSION_CONFLICT)
     }
 }
 
@@ -312,11 +357,11 @@ private fun endedRoom(reason: RoomFailureReason) =
     RoomResult.Failed(RoomFailure(AppFailure.OperationInterrupted, reason))
 
 private fun closedCommandResult(command: RoomCommand, state: RoomStreamState): RoomResult<Unit> {
-    val ended = state as? RoomStreamState.Ended
-    val exiting = command == RoomCommand.Close || command == RoomCommand.Leave
-    return if (exiting && ended?.reason == RoomFailureReason.CLOSED) {
-        RoomResult.Success(Unit)
-    } else {
-        expiredRoom()
+    return when {
+        state is RoomStreamState.Failed -> RoomResult.Failed(state.failure)
+        command.endsMembership() && state is RoomStreamState.Ended &&
+            state.reason != RoomFailureReason.ACCOUNT_CHANGED -> RoomResult.Success(Unit)
+        state is RoomStreamState.Ended -> endedRoom(state.reason)
+        else -> expiredRoom()
     }
 }

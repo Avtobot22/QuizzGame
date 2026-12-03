@@ -20,7 +20,7 @@ internal sealed interface TvLobbyConfirmation {
 internal fun TvLobbyConfirmation.allowedBy(state: TvLobbyState): Boolean {
     val room = state.snapshot ?: return false
     return when (this) {
-        is TvLobbyConfirmation.Close -> room.permissions.canClose && !state.gameStarted
+        is TvLobbyConfirmation.Close -> room.permissions.canClose && !state.sending
         is TvLobbyConfirmation.Kick ->
             state.live && room.phase == RoomPhase.LOBBY && room.permissions.canKick &&
                 room.players.any { it.id == player.id }

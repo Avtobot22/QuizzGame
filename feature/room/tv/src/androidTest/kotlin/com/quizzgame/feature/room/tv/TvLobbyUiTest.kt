@@ -130,13 +130,14 @@ class TvLobbyUiTest {
     }
 
     @Test
-    fun startedScreenDoesNotShowABackButton() {
+    fun startedScreenKeepsBackFocusable() {
         val state = TvLobbyPreviewProvider().values.first { it.snapshot?.phase == RoomPhase.IN_GAME }
         val screen = TvLobbyScreenObject(compose)
         val back = compose.activity.getString(RoomR.string.room_back)
         showLobby { TvLobbyContent(state, {}, {}) }
 
-        screen.confirmation(back).assertDoesNotExist()
+        screen.confirmation(back).assertIsFocused()
+        screen.confirmation(requireNotNull(state.entry).title).assertIsDisplayed()
     }
 
     @Test
@@ -162,7 +163,7 @@ class TvLobbyUiTest {
         val title = compose.activity.getString(RoomR.string.room_kick_failed)
         val connection = compose.activity.getString(RoomR.string.room_reconnecting)
         var retried = false
-        showLobby { TvLobbyContent(state.value, {}) { retried = it == TvLobbyIntent.Retry } }
+        showLobby { TvLobbyContent(state.value, {}) { retried = it == TvLobbyIntent.RetryCommand } }
 
         screen.confirmation(title).assertIsDisplayed()
         screen.confirmation(connection).assertIsDisplayed()
