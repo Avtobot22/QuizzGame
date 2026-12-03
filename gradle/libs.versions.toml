@@ -1,4 +1,5 @@
 [versions]
+play-billing = "9.1.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 zxing = "3.5.4"
@@ -35,6 +36,7 @@ androidxHilt = "1.4.0"
 androidxAnnotationExperimental = "1.6.0"
 
 [libraries]
+play-billing = { module = "com.android.billingclient:billing-ktx", version.ref = "play-billing" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
