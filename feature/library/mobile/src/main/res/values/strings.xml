@@ -1,0 +1,36 @@
+<resources>
+    <string name="library_title">Библиотека</string>
+    <string name="library_sign_in_description">Войдите, чтобы открыть свои покупки и аренды.</string>
+    <string name="library_sign_in">Войти</string>
+    <string name="library_restore">Восстановить покупки</string>
+    <string name="library_restoring">Восстанавливаем покупки…</string>
+    <string name="library_restored">Покупки обновлены</string>
+    <string name="library_empty">Здесь появятся викторины, доступ к которым вы оформили в каталоге.</string>
+    <string name="library_reload">Обновить</string>
+    <string name="library_more">Показать ещё</string>
+    <string name="library_loading">Загрузка покупок и аренды</string>
+    <string name="library_load_failed">Попробуйте обновить список.</string>
+    <string name="library_account_conflict">Не удалось связать покупку с этим аккаунтом.</string>
+    <string name="library_unavailable">Сейчас недоступно</string>
+    <string name="library_item_fallback">Викторина</string>
+    <string name="library_friends">С друзьями</string>
+    <string name="library_turbo">Турбо</string>
+    <string name="library_free">Бесплатно</string>
+    <string name="library_owned">Куплено</string>
+    <string name="library_rental_ready">7 дней с первого запуска</string>
+    <string name="library_rental_until">Аренда до %1$s</string>
+    <string name="library_activate_before">Активировать до %1$s</string>
+    <string name="library_rental_expired">Аренда истекла</string>
+    <string name="library_requires_access">Для этого режима нужен доступ.</string>
+    <string name="library_revoked">Доступ отозван</string>
+    <string name="library_sign_in_title">Покупки и аренда</string>
+    <string name="library_empty_title">Покупок и аренды пока нет</string>
+    <string name="library_load_failed_title">Не удалось загрузить покупки</string>
+    <string name="library_collection_title">Покупки и аренда</string>
+    <string name="library_all">Все</string>
+    <string name="library_purchased">Купленные</string>
+    <string name="library_rented">Аренда</string>
+    <string name="library_catalog">Найти игры</string>
+    <string name="library_open_game">Об игре</string>
+    <string name="library_restore_short">Восстановить</string>
+</resources>

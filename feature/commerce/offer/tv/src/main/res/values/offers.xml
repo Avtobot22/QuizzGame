@@ -1,0 +1,22 @@
+<resources>
+    <string name="commerce_title_offers">Доступ к игре</string>
+    <string name="commerce_back">Назад</string>
+    <string name="commerce_loading">Загрузка</string>
+    <string name="commerce_retry">Обновить</string>
+    <string name="commerce_sign_in">Войти</string>
+    <string name="commerce_buy">Купить</string>
+    <string name="commerce_rent">Арендовать</string>
+    <string name="commerce_permanent">Бессрочный доступ к этим режимам.</string>
+    <string name="commerce_rental">С первого запуска игры. Без автопродления.</string>
+    <string name="commerce_coverage">Режимы: %1$s</string>
+    <string name="commerce_friends">С друзьями</string>
+    <string name="commerce_turbo">Турбо</string>
+    <string name="commerce_opening">Открываем Google Play…</string>
+    <string name="commerce_no_offers">Попробуйте обновить предложения или вернитесь к выбору режима.</string>
+    <string name="commerce_purchase_label">Купить навсегда</string>
+    <string name="commerce_rental_label">Аренда на 7 дней</string>
+    <string name="commerce_priced_action">%1$s за %2$s</string>
+    <string name="commerce_no_offers_title">Предложения недоступны</string>
+    <string name="commerce_google_play">Оплата через Google Play</string>
+    <string name="commerce_activation_deadline">Активировать до %1$s</string>
+</resources>

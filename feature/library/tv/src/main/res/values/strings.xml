@@ -1,0 +1,35 @@
+<resources>
+    <string name="library_title">Моя библиотека</string>
+    <string name="library_sign_in_description">Войдите, чтобы открыть свои покупки и аренды.</string>
+    <string name="library_sign_in">Войти</string>
+    <string name="library_restore">Восстановить покупки</string>
+    <string name="library_restoring">Восстанавливаем покупки…</string>
+    <string name="library_restored">Библиотека обновлена</string>
+    <string name="library_empty">Здесь появятся купленные и арендованные викторины.</string>
+    <string name="library_reload">Обновить</string>
+    <string name="library_more">Показать ещё</string>
+    <string name="library_loading">Загрузка библиотеки</string>
+    <string name="library_load_failed">Не удалось загрузить данные библиотеки.</string>
+    <string name="library_account_conflict">Не удалось связать покупку с этим аккаунтом.</string>
+    <string name="library_unavailable">Сейчас недоступно</string>
+    <string name="library_item_fallback">Викторина</string>
+    <string name="library_friends">С друзьями</string>
+    <string name="library_turbo">Турбо</string>
+    <string name="library_free">Бесплатно</string>
+    <string name="library_owned">Куплено</string>
+    <string name="library_rental_ready">7 дней с первого запуска</string>
+    <string name="library_rental_until">До %1$s</string>
+    <string name="library_activate_before">Активировать до %1$s</string>
+    <string name="library_rental_expired">Аренда истекла</string>
+    <string name="library_requires_access">Для этого режима нужен доступ.</string>
+    <string name="library_revoked">Доступ отозван</string>
+    <string name="library_sign_in_title">Ваши викторины</string>
+    <string name="library_empty_title">Библиотека пока пуста</string>
+    <string name="library_load_failed_title">Библиотека недоступна</string>
+    <string name="library_all">Все</string>
+    <string name="library_purchased">Купленные</string>
+    <string name="library_rented">Аренда</string>
+    <string name="library_catalog">Найти новые игры</string>
+    <string name="library_refreshing">Обновляем…</string>
+    <string name="library_all_count">Все · %d</string>
+</resources>
