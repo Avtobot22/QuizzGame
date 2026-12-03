@@ -124,8 +124,13 @@ class MobileFeedPagingIntegrationTest {
             }
         }
         showFeed(remote)
-        screen.card(seed.cards.first().id).assertIsDisplayed()
+        val cardId = seed.cards.first().id
+        screen.card(cardId).assertIsDisplayed()
+        val cardSize = screen.unclippedSize(MobileFeedTags.card(cardId))
         screen.tag(MobileFeedTags.APPEND_ERROR).performScrollTo()
+        val errorSize = screen.unclippedSize(MobileFeedTags.APPEND_ERROR)
+        assertEquals(cardSize.width.value, errorSize.width.value, 0.01f)
+        assertEquals(cardSize.height.value, errorSize.height.value, 0.01f)
         screen.text(retryLabel).performClick()
         screen.card("section-card").performScrollTo()
         screen.card("section-card").assertIsDisplayed()

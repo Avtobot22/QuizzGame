@@ -7,6 +7,7 @@ plugins {
 android { namespace = "com.quizzgame.feature.feed.mobile" }
 
 dependencies {
+    implementation(projects.shared.commerce)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(projects.shared.feed)

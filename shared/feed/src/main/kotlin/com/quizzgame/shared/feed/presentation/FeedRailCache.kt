@@ -27,9 +27,10 @@ class FeedRailCache(
     fun items(rail: QuizRail): Flow<PagingData<QuizCard>> {
         if (rail.snapshotId < snapshotId) return flowOf(PagingData.empty(sourceLoadStates = EmptyLoadStates))
         if (rail.snapshotId != snapshotId) {
-            rails.values.forEach { it.job.cancel() }
+            val previous = rails.values.toList()
             rails.clear()
             snapshotId = rail.snapshotId
+            previous.forEach { it.job.cancel() }
         }
         return rails.getOrPut(rail.id) {
             val job = Job(parentScope.coroutineContext[Job])
@@ -51,10 +52,7 @@ class FeedRailCache(
         if (rail.snapshotId != snapshotId) return
         rails[rail.id]?.let { it.references-- }
         val inactive = rails.entries.filter { it.value.references == 0 }
-        inactive.dropLast(MAX_INACTIVE_RAILS).forEach {
-            it.value.job.cancel()
-            rails.remove(it.key)
-        }
+        inactive.dropLast(MAX_INACTIVE_RAILS).forEach { rails.remove(it.key)?.job?.cancel() }
     }
 
     private class RailPager(val flow: Flow<PagingData<QuizCard>>, val job: Job, var references: Int = 0)

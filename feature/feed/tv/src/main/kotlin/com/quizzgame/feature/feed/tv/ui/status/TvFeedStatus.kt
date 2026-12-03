@@ -18,7 +18,11 @@ import com.quizzgame.core.ui.R as UiR
 
 @Composable
 internal fun TvFeedLoading() {
-    QuizzTvCatalogSkeleton(stringResource(UiR.string.quizz_loading), Modifier.testTag(TvFeedTags.LOADING))
+    QuizzTvCatalogSkeleton(
+        stringResource(UiR.string.quizz_loading),
+        Modifier.testTag(TvFeedTags.LOADING),
+        showFeatured = true,
+    )
 }
 
 @Composable

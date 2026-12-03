@@ -8,4 +8,6 @@
     <string name="feed_refreshing">Refreshing…</string>
     <string name="feed_loading_sections">Loading more collections</string>
     <string name="feed_loading_cards">Loading more games</string>
+    <string name="feed_featured">Featured</string>
+    <string name="feed_featured_open">Game details</string>
 </resources>

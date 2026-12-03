@@ -26,7 +26,11 @@ internal class TvFeedPreviewProvider : PreviewParameterProvider<TvFeedPreviewSta
                         entryId = "entry-$index",
                         title = if (index == 0) "Кино и сериалы" else "Большой квиз о путешествиях и открытиях",
                         subtitle = "Проверьте свои знания",
-                        image = MediaSpec.Placeholder,
+                        image = when (index) {
+                            0 -> MediaSpec.Asset("quiz.cover.cinema")
+                            1 -> MediaSpec.Asset("quiz.cover.space")
+                            else -> MediaSpec.Placeholder
+                        },
                         badge = if (index == 0) CatalogBadge("Новинка", true, null, null) else null,
                         user = QuizUserState(
                             index == 0,

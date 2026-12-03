@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -23,6 +24,7 @@ import com.quizzgame.core.session.lifecycle.SessionStateReader
 import com.quizzgame.feature.feed.tv.presentation.TvFeedIntent
 import com.quizzgame.feature.feed.tv.presentation.TvFeedViewModel
 import com.quizzgame.feature.feed.tv.ui.content.TvPagedFeedContent
+import com.quizzgame.feature.feed.tv.ui.content.rememberTvFeedFocus
 import com.quizzgame.feature.feed.tv.ui.paging.TvFeedPagingEffects
 import com.quizzgame.feature.feed.tv.ui.preview.TvFeedPreviewProvider
 import com.quizzgame.feature.feed.tv.ui.preview.TvFeedPreviewState
@@ -150,6 +152,7 @@ class TvFeedPagingIntegrationTest {
                 LoadFeedUseCase(repository),
                 LoadRailItemsUseCase(repository),
                 object : AppFeatureFlags { override fun guestAllowed(): Boolean = true },
+                SavedStateHandle(),
             )
             store.put("feed", model)
         }
@@ -159,13 +162,16 @@ class TvFeedPagingIntegrationTest {
             TvFeedPagingEffects(model.events, sections)
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 QuizzTvPreviewScreen(Modifier.size(960.dp, 540.dp)) {
+                    val focus = rememberTvFeedFocus(sections, state.position, sections.itemCount > 0) {
+                        model.onIntent(TvFeedIntent.RememberPosition(it))
+                    }
                     if (sections.itemCount > 0) {
                         TvPagedFeedContent(
                             sections,
                             model::onIntent,
                             model::items,
                             state,
-                            true,
+                            focus,
                             Modifier,
                             {},
                         )

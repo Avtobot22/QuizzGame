@@ -42,14 +42,18 @@ internal fun TvFeedPageError(
     }
     androidx.compose.foundation.layout.Box(modifier.testTag(tag)) {
         if (spec.surface == ErrorSurface.BANNER) {
-            QuizzTvErrorBanner(spec, onAction = { action ->
-                when (action) {
-                    ErrorActionKind.RETRY -> onRetry()
-                    ErrorActionKind.SIGN_IN -> onSignIn()
-                    ErrorActionKind.DISMISS -> dismissed = true
-                    else -> Unit
-                }
-            })
+            QuizzTvErrorBanner(
+                spec,
+                onAction = { action ->
+                    when (action) {
+                        ErrorActionKind.RETRY -> onRetry()
+                        ErrorActionKind.SIGN_IN -> onSignIn()
+                        ErrorActionKind.DISMISS -> dismissed = true
+                        else -> Unit
+                    }
+                },
+                preferInlineActions = operation == OperationKind.USER_REFRESH,
+            )
         } else {
             TvFeedError(spec, onRetry, onSignIn)
         }

@@ -1,6 +1,7 @@
 package com.quizzgame.feature.feed.tv.ui.tags
 
 object TvFeedTags {
+    const val FEATURED = "tv_feed_featured"
     fun card(id: String): String = "feed:card:$id"
     fun artwork(id: String): String = "feed:artwork:$id"
     fun appendingRail(id: String): String = "feed:appending:$id"

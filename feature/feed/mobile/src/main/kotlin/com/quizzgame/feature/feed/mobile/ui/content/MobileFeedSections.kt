@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,6 +23,7 @@ import com.quizzgame.core.designsystem.mobile.QuizzMobileLayout
 import com.quizzgame.feature.feed.mobile.R
 import com.quizzgame.feature.feed.mobile.presentation.MobileFeedIntent
 import com.quizzgame.feature.feed.mobile.ui.card.MobileFeedHero
+import com.quizzgame.feature.feed.mobile.ui.card.railCardHeight
 import com.quizzgame.feature.feed.mobile.ui.rail.MobileQuizRail
 import com.quizzgame.feature.feed.mobile.ui.status.MobileFeedAppendSkeleton
 import com.quizzgame.feature.feed.mobile.ui.status.MobileFeedPageError
@@ -42,7 +45,7 @@ internal fun MobileFeedSections(
     val refresh = sections.loadState.refresh
     LazyColumn(
         modifier.fillMaxSize().testTag(MobileFeedTags.LIST),
-        contentPadding = PaddingValues(vertical = 12.dp),
+        contentPadding = PaddingValues(vertical = 8.dp),
     ) {
         if (refresh is LoadState.Error) {
             item {
@@ -51,6 +54,7 @@ internal fun MobileFeedSections(
                     true,
                     sections::retry,
                     onSignIn,
+                    modifier = Modifier.padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 8.dp),
                     tag = MobileFeedTags.REFRESH_ERROR,
                 )
             }
@@ -80,7 +84,10 @@ internal fun MobileFeedSections(
                     true,
                     sections::retry,
                     onSignIn,
+                    modifier = Modifier.padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 8.dp)
+                        .width(QuizzMobileLayout.railCardWidth).heightIn(min = railCardHeight()),
                     tag = MobileFeedTags.APPEND_ERROR,
+                    cardSlot = true,
                 )
             }
         }
@@ -91,8 +98,8 @@ internal fun MobileFeedSections(
 private fun FeaturedSection(card: QuizCard, onOpen: () -> Unit) {
     val gutter = QuizzMobileLayout.pageGutter
     Column(
-        Modifier.fillMaxWidth().padding(start = gutter, end = gutter, bottom = gutter),
-        verticalArrangement = Arrangement.spacedBy(gutter),
+        Modifier.fillMaxWidth().padding(start = gutter, end = gutter, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MobileFeedSectionHeader(
             stringResource(R.string.feed_featured),

@@ -1,5 +1,6 @@
 package com.quizzgame.feature.feed.tv.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.paging.PagingDataEvent
 import androidx.paging.PagingDataPresenter
@@ -47,6 +48,7 @@ class TvFeedViewModelTest {
                 LoadFeedUseCase(repository),
                 LoadRailItemsUseCase(repository),
                 flags,
+                SavedStateHandle(),
             )
             store.put("feed", model)
             var generations = 0
@@ -91,6 +93,7 @@ class TvFeedViewModelTest {
                 LoadFeedUseCase(repository),
                 LoadRailItemsUseCase(repository),
                 flags,
+                SavedStateHandle(),
             )
             store.put("feed", model)
             val presenter = object : PagingDataPresenter<QuizRail>() {
@@ -120,6 +123,7 @@ class TvFeedViewModelTest {
                 LoadFeedUseCase(repository),
                 LoadRailItemsUseCase(repository),
                 flags,
+                SavedStateHandle(),
             )
             store.put("feed", model)
             val presenter = object : PagingDataPresenter<QuizRail>() {
@@ -153,7 +157,12 @@ class TvFeedViewModelTest {
         try {
             val remote = FakeFeedRemoteDataSource()
             val repository = FeedRepositoryImpl(remote, SessionStateReader { SessionState.Guest })
-            val model = TvFeedViewModel(LoadFeedUseCase(repository), LoadRailItemsUseCase(repository), flags)
+            val model = TvFeedViewModel(
+                LoadFeedUseCase(repository),
+                LoadRailItemsUseCase(repository),
+                flags,
+                SavedStateHandle(),
+            )
             store.put("feed", model)
             val received = mutableListOf<TvFeedEvent>()
             backgroundScope.launch { model.events.collect { received += it } }
@@ -182,7 +191,12 @@ class TvFeedViewModelTest {
                 )
             }
             val repository = FeedRepositoryImpl(remote, SessionStateReader { SessionState.Guest })
-            val model = TvFeedViewModel(LoadFeedUseCase(repository), LoadRailItemsUseCase(repository), flags)
+            val model = TvFeedViewModel(
+                LoadFeedUseCase(repository),
+                LoadRailItemsUseCase(repository),
+                flags,
+                SavedStateHandle(),
+            )
             store.put("feed", model)
             val rails = model.feed.asSnapshot { scrollTo(13) }
             rails.forEach { model.items(it).asSnapshot { scrollTo(2) } }
