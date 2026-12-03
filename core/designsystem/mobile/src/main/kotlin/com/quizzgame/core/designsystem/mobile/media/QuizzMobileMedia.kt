@@ -13,9 +13,7 @@ import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.media.android.CatalogMediaLoader
 import com.quizzgame.core.ui.media.QuizzCatalogArtwork
 
-val LocalMobileMediaLoader = staticCompositionLocalOf<CatalogMediaLoader> {
-    error("Image loader must be provided by the application")
-}
+val LocalMobileMediaLoader = staticCompositionLocalOf<CatalogMediaLoader?> { null }
 
 /** Изображение декоративное, его доступное имя предоставляет карточка или вкладка. */
 @Composable
@@ -24,6 +22,7 @@ fun QuizzMobileMedia(
     modifier: Modifier = Modifier,
     localResource: Int? = null,
     placeholderBrush: Brush? = null,
+    cropToFill: Boolean = false,
     fadeTo: Color? = null,
 ) {
     if (media is MediaSpec.Icon && localResource != null) {
@@ -36,14 +35,14 @@ fun QuizzMobileMedia(
         return
     }
     val colors = MaterialTheme.colorScheme
-    val loader = if (media is MediaSpec.Remote || media is MediaSpec.Embedded) LocalMobileMediaLoader.current else null
     QuizzCatalogArtwork(
         media,
-        loader,
+        LocalMobileMediaLoader.current,
         colors.primary,
         colors.tertiary,
         modifier,
         placeholderBrush,
+        cropToFill,
         fadeTo,
     )
 }

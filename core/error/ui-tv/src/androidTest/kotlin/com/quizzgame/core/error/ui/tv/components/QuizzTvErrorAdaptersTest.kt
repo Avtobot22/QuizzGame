@@ -4,16 +4,21 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvTheme
@@ -33,6 +38,7 @@ import com.quizzgame.core.error.ui.tv.testutil.TvErrorRemote
 import com.quizzgame.core.error.ui.tv.testutil.TvErrorScreen
 import com.quizzgame.core.error.ui.tv.testutil.captureErrorPreview
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -62,6 +68,41 @@ class QuizzTvErrorAdaptersTest {
         compose.runOnIdle { assertEquals(emptyList<ErrorActionKind>(), actions) }
         TvErrorRemote.press(KeyEvent.KEYCODE_DPAD_CENTER)
         compose.runOnIdle { assertEquals(listOf(ErrorActionKind.CONFIRM_RETRY), actions) }
+    }
+
+    @Test
+    fun refreshBannerMovesActionsAsideAndKeepsThemReachableOnNarrowScreens() {
+        val width = mutableStateOf(800.dp)
+        val actions = mutableListOf<ErrorActionKind>()
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                QuizzTvTheme {
+                    QuizzTvErrorBanner(
+                        spec(ErrorSurface.BANNER),
+                        onAction = actions::add,
+                        modifier = Modifier.width(width.value),
+                        preferInlineActions = true,
+                    )
+                }
+            }
+        }
+
+        val title = copy(R.string.quizz_error_server_unavailable)
+        val retry = copy(R.string.quizz_error_action_confirm_retry)
+        val dismiss = copy(R.string.quizz_error_action_dismiss)
+        assertEquals(screen.textBounds(title).center.y, screen.textBounds(retry).center.y, 2f)
+        assertTrue(screen.textBounds(title).right < screen.textBounds(retry).left)
+        screen.focusAction(retry)
+        TvErrorRemote.press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        screen.action(dismiss).assertIsFocused()
+        TvErrorRemote.press(KeyEvent.KEYCODE_DPAD_CENTER)
+        compose.runOnIdle {
+            assertEquals(listOf(ErrorActionKind.DISMISS), actions)
+            width.value = 360.dp
+        }
+        assertTrue(screen.textBounds(title).bottom < screen.textBounds(retry).top)
+        screen.action(retry).assertIsDisplayed()
+        screen.action(dismiss).assertIsDisplayed()
     }
 
     @Test

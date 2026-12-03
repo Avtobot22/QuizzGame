@@ -1,6 +1,5 @@
 package com.quizzgame.core.designsystem.tv.media
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.tv.material3.MaterialTheme
@@ -11,7 +10,7 @@ import com.quizzgame.core.ui.media.readableOn
 @Composable
 fun ColorSpec?.themeColor(fallback: Color): Color {
     return when (this) {
-        is ColorSpec.Hex -> Color(if (isSystemInDarkTheme()) dark else light)
+        is ColorSpec.Hex -> Color(dark)
         is ColorSpec.Token -> semanticColor(name, fallback)
         null -> fallback
     }

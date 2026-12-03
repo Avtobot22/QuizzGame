@@ -1,5 +1,6 @@
 package com.quizzgame.core.designsystem.mobile
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
 
@@ -9,5 +10,8 @@ object QuizzMobileLayout {
     val contentWidth = 600.dp
     val dialogWidth = 400.dp
     val railCardWidth = 208.dp
+    val thumbnailShape = RoundedCornerShape(8.dp)
+    val contentCardShape = RoundedCornerShape(12.dp)
+    val featuredCardShape = RoundedCornerShape(16.dp)
     const val COVER_ASPECT_RATIO = QuizzCatalogDimensions.artworkAspectRatio
 }

@@ -25,6 +25,7 @@ fun QuizzFormIntro(
     @DrawableRes icon: Int?,
     modifier: Modifier = Modifier,
     stepIndicator: (@Composable () -> Unit)? = null,
+    artwork: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -32,7 +33,9 @@ fun QuizzFormIntro(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) {
+        if (artwork != null) {
+            artwork()
+        } else if (icon != null) {
             QuizzAuthArtwork(
                 icon,
                 colors.primary,
@@ -50,7 +53,7 @@ fun QuizzFormIntro(
             Text(
                 title,
                 Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
             if (supporting != null) {

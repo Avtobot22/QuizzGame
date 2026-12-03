@@ -22,7 +22,12 @@ fun QuizzTvErrorInline(
 ) {
     requireErrorSurface(spec, ErrorSurface.INLINE)
     val model = errorUiModel(spec)
-    QuizzTvInlineMessage(modifier, QuizzNoticeTone.ERROR, model.icon, { ErrorActions(model, enabled, onAction) }) {
+    QuizzTvInlineMessage(
+        modifier,
+        QuizzNoticeTone.ERROR,
+        model.icon,
+        actions = { ErrorActions(model, enabled, onAction, local = true) },
+    ) {
         ErrorCopy(model)
     }
 }

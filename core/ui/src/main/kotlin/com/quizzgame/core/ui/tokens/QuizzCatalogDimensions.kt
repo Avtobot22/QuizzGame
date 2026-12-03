@@ -8,4 +8,6 @@ object QuizzCatalogDimensions {
     const val badgeVerticalPadding = 4f
     const val artworkFadeHeight = 40f
     const val artworkAspectRatio = 16f / 9f
+    const val compactHeroAspectRatio = 2.4f
+    const val featuredAspectRatio = 2.1f
 }
