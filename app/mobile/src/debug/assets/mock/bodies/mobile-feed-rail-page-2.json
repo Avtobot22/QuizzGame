@@ -14,6 +14,11 @@
         "bookmarked": false,
         "progress": 0.0,
         "passingStatus": "notStarted"
+      },
+      "commerce": {
+        "status": "free",
+        "offerKinds": [],
+        "asOf": "2026-11-28T09:00:00Z"
       }
     }
   ],

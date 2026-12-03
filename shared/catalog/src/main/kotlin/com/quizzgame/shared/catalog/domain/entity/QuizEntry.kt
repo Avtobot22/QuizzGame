@@ -17,4 +17,6 @@ data class QuizEntry(
     val questionCount: Int? = null,
     val durationSeconds: Int? = null,
     val actionTitle: String? = null,
+    val commerce: CommerceSummary = CommerceSummary(),
+    val modes: List<GameMode> = emptyList(),
 )
