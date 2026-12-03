@@ -2,6 +2,7 @@ package com.quizzgame.core.network.http
 
 internal object HttpHeaderNames {
 
+    const val ACCEPT_LANGUAGE = "Accept-Language"
     const val ACCEPT = "Accept"
     const val AUTHORIZATION = "Authorization"
     const val RETRY_AFTER = "Retry-After"

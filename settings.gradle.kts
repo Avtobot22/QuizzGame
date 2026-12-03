@@ -52,6 +52,8 @@ include(":core:error:ui-mobile")
 include(":core:error:ui-tv")
 
 include(":shared:catalog")
+include(":shared:commerce")
+include(":shared:library")
 include(":shared:feed")
 include(":shared:quiz-entry")
 include(":shared:splash")

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "entitlementId": "ent-example",
+      "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+      "modeIds": [
+        "friends"
+      ],
+      "kind": "rental",
+      "status": "rentalActive",
+      "grantedAt": "2026-11-28T09:00:00Z",
+      "sourceOrderId": "order-example",
+      "activatedAt": "2026-11-28T09:00:00Z",
+      "expiresAt": "2026-12-05T09:00:00Z",
+      "activateBefore": null
+    }
+  ],
+  "page": {
+    "hasMore": false,
+    "nextCursor": null
+  }
+}

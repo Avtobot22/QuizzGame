@@ -1,0 +1,12 @@
+<resources>
+    <string name="commerce_requires_access">This mode requires access.</string>
+    <string name="commerce_cancelled">Payment cancelled</string>
+    <string name="commerce_unknown">Payment outcome is unknown. Check the status.</string>
+    <string name="commerce_sign_in_required">Sign in to continue.</string>
+    <string name="commerce_price_changed">The offer changed. Review the price and confirm again.</string>
+    <string name="commerce_already_owned">You already have access. Refresh your library or restore purchases.</string>
+    <string name="commerce_order_in_progress">An order is already in progress. Restore purchases to check its status.</string>
+    <string name="commerce_conflict">The purchase could not be matched to this account.</string>
+    <string name="commerce_service_unavailable">Google Play or this offer is unavailable on this device.</string>
+    <string name="commerce_network">Could not load data. Try again.</string>
+</resources>

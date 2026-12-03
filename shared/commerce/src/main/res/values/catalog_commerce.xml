@@ -1,0 +1,11 @@
+<resources>
+    <string name="catalog_commerce_library">В библиотеке</string>
+    <string name="catalog_commerce_rental">В аренде</string>
+    <string name="catalog_commerce_partial">Есть платные режимы</string>
+    <string name="catalog_commerce_buy">Купить</string>
+    <string name="catalog_commerce_rent">Аренда</string>
+    <string name="catalog_commerce_buy_or_rent">Покупка или аренда</string>
+    <string name="catalog_commerce_unavailable">Недоступно</string>
+    <string name="catalog_commerce_select_mode">Выбрать режим</string>
+    <string name="catalog_commerce_reload_modes">Обновить режимы</string>
+</resources>
