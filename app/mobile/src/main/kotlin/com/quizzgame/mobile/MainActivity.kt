@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import com.quizzgame.app.navigation.ExternalNavigationRouter
 import com.quizzgame.app.presentation.AppRootViewModel
+import com.quizzgame.app.presentation.CommerceForegroundViewModel
 import com.quizzgame.core.designsystem.mobile.QuizzMobileTheme
 import com.quizzgame.core.designsystem.mobile.media.LocalMobileMediaLoader
 import com.quizzgame.core.media.android.CatalogMediaLoader
@@ -27,6 +28,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val rootViewModel: AppRootViewModel by viewModels()
+    private val commerceViewModel: CommerceForegroundViewModel by viewModels()
 
     @Inject
     lateinit var externalNavigationRouter: ExternalNavigationRouter
@@ -42,6 +44,16 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var mediaLoader: CatalogMediaLoader
+
+    override fun onResume() {
+        super.onResume()
+        commerceViewModel.onResumed()
+    }
+
+    override fun onPause() {
+        commerceViewModel.onPaused()
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

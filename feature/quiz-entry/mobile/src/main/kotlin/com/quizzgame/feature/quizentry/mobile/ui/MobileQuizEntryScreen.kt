@@ -11,7 +11,13 @@ import com.quizzgame.feature.quizentry.mobile.presentation.MobileQuizEntryState
 import com.quizzgame.feature.quizentry.mobile.presentation.MobileQuizEntryViewModel
 
 @Composable
-internal fun MobileQuizEntryScreen(entryId: String, onBack: () -> Unit, onPlay: () -> Boolean, onSignIn: () -> Unit) {
+internal fun MobileQuizEntryScreen(
+    entryId: String,
+    onBack: () -> Unit,
+    onPlay: () -> Boolean,
+    onSignIn: () -> Unit,
+    onModes: (() -> Unit)? = null,
+) {
     val viewModel: MobileQuizEntryViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(entryId) { viewModel.onIntent(MobileQuizEntryIntent.Load(entryId)) }
@@ -20,5 +26,5 @@ internal fun MobileQuizEntryScreen(entryId: String, onBack: () -> Unit, onPlay: 
         { viewModel.onIntent(MobileQuizEntryIntent.NavigationHandled) },
         { onPlay() },
     )
-    MobileQuizEntryStateContent(state, viewModel::onIntent, onBack, onSignIn)
+    MobileQuizEntryStateContent(state, viewModel::onIntent, onBack, onSignIn, onModes = onModes)
 }

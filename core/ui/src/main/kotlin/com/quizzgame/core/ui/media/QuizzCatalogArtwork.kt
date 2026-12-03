@@ -5,8 +5,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -32,7 +30,6 @@ import com.quizzgame.core.media.android.CatalogMediaLoader
 import com.quizzgame.core.ui.LocalQuizzCatalogColors
 import com.quizzgame.core.ui.QuizzSceneIllustration
 import com.quizzgame.core.ui.R
-import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
 
 /** Декоративная обложка каталога с общей заглушкой и параметрами изображения из MediaSpec. */
 @Composable
@@ -44,11 +41,10 @@ fun QuizzCatalogArtwork(
     modifier: Modifier = Modifier,
     placeholderBrush: Brush? = null,
     cropToFill: Boolean = false,
-    fadeTo: Color? = null,
 ) {
     val catalogColors = LocalQuizzCatalogColors.current
     val brush = placeholderBrush
-        ?: Brush.linearGradient(listOf(catalogColors.artworkStart, fadeTo ?: catalogColors.artworkEnd))
+        ?: Brush.linearGradient(listOf(catalogColors.artworkStart, catalogColors.artworkEnd))
     Box(modifier.background(brush), contentAlignment = Alignment.Center) {
         val bundledCover = media.bundledCover()
         if (bundledCover != null && mediaLoader == null) {
@@ -63,13 +59,6 @@ fun QuizzCatalogArtwork(
             if (mediaLoader != null && media.hasCatalogArtwork()) {
                 key(media, mediaLoader) { CatalogImage(media, mediaLoader, cropToFill, bundledCover) }
             }
-        }
-        if (fadeTo != null) {
-            Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .height(QuizzCatalogDimensions.artworkFadeHeight.dp)
-                    .background(Brush.verticalGradient(listOf(fadeTo.copy(alpha = 0f), fadeTo))),
-            )
         }
     }
 }

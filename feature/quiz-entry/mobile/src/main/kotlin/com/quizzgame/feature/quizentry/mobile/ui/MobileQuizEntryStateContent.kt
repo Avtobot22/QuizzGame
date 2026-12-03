@@ -24,21 +24,26 @@ internal fun MobileQuizEntryStateContent(
     onBack: () -> Unit,
     onSignIn: () -> Unit,
     modifier: Modifier = Modifier,
+    onModes: (() -> Unit)? = null,
 ) {
     QuizzScreenScaffold(modifier.testTag(MobileQuizEntryTags.ROOT), topBar = {
         QuizzTopBar(stringResource(R.string.entry_title), onBack = onBack)
     }) { padding ->
-        when (val current = state) {
-            MobileQuizEntryState.Loading -> MobileQuizEntrySkeleton(Modifier.padding(padding))
+        when (state) {
+            MobileQuizEntryState.Loading -> MobileQuizEntrySkeleton(
+                Modifier.padding(padding),
+                showModeAction = onModes != null,
+            )
             is MobileQuizEntryState.Content -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 MobileQuizEntryContent(
-                    current.value,
+                    state.value,
                     { onIntent(MobileQuizEntryIntent.Connect) },
                     Modifier.padding(padding),
+                    onModes = onModes,
                 )
             }
             is MobileQuizEntryState.Error -> {
-                val spec = current.spec
+                val spec = state.spec
                 QuizzMobileErrorFullScreen(
                     spec.copy(actions = (spec.actions + ErrorActionKind.GO_BACK).distinct()),
                     onAction = { action ->

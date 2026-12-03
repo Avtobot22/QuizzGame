@@ -1,0 +1,34 @@
+<resources>
+    <string name="game_mode_title_modes">Выбрать режим</string>
+    <string name="game_mode_title_offers">Варианты доступа</string>
+    <string name="game_mode_back">Назад</string>
+    <string name="game_mode_loading">Загрузка</string>
+    <string name="game_mode_retry">Обновить</string>
+    <string name="game_mode_sign_in">Войти</string>
+    <string name="game_mode_play">Создать комнату</string>
+    <string name="game_mode_resume">Вернуться в комнату</string>
+    <string name="game_mode_creating">Создаём комнату…</string>
+    <string name="game_mode_requires_access">Платный доступ</string>
+    <string name="game_mode_host_auth">Для создания комнаты войдите в аккаунт.</string>
+    <string name="game_mode_play_on_tv">Комната создаётся на Android TV.</string>
+    <string name="game_mode_unavailable">Сейчас недоступно</string>
+    <string name="game_mode_open">Доступ открыт</string>
+    <string name="game_mode_free">Бесплатно</string>
+    <string name="game_mode_rental_ready">Аренда начнётся после запуска игры</string>
+    <string name="game_mode_rental_until">Аренда до %1$s</string>
+    <string name="game_mode_rental_activate">Активировать до %1$s</string>
+    <string name="game_mode_rental_expired">Аренда истекла</string>
+    <string name="game_mode_no_modes">Режимы этой викторины пока недоступны.</string>
+    <plurals name="game_mode_count">
+        <item quantity="one">%d режим</item>
+        <item quantity="few">%d режима</item>
+        <item quantity="many">%d режимов</item>
+        <item quantity="other">%d режима</item>
+    </plurals>
+    <plurals name="game_mode_questions">
+        <item quantity="one">%d вопрос</item>
+        <item quantity="few">%d вопроса</item>
+        <item quantity="many">%d вопросов</item>
+        <item quantity="other">%d вопроса</item>
+    </plurals>
+</resources>

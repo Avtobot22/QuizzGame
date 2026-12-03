@@ -42,6 +42,11 @@ quizzDebug {
 
 dependencies {
     implementation(projects.app.foundation)
+    implementation(projects.feature.commerce.offer.mobile)
+    implementation(projects.feature.commerce.paymentStatus.mobile)
+    implementation(projects.feature.library.mobile)
+    implementation(projects.feature.gameMode.mobile)
+    implementation(projects.shared.commerce)
     implementation(projects.core.payment.googlePlay)
     implementation(projects.feature.room.mobile)
     implementation(projects.core.navigation)

@@ -13,4 +13,7 @@ data class DashboardContext(
     val back: () -> Unit,
     val openInFeed: (NavKey) -> Boolean = { false },
     val openSettings: () -> Unit = {},
+    val openLibrary: () -> Boolean = { false },
+    val openFeed: () -> Boolean = { false },
+    val activeTab: DashboardTabId = DashboardTabId.FEED,
 )

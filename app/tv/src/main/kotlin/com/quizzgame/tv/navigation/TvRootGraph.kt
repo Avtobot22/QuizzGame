@@ -86,7 +86,11 @@ internal fun TvRootGraph(
 }
 
 private fun AppNavigator.deliverTvAuthReturn(pending: PendingAuthReturn, environment: AppNavigationEnvironment) {
-    if (pending.target is AuthReturnTarget.QuizEntry) return
+    if (pending.target is AuthReturnTarget.QuizEntry || pending.target is AuthReturnTarget.Commerce ||
+        pending.target == AuthReturnTarget.Library
+    ) {
+        return
+    }
     if (pending.target == AuthReturnTarget.Profile) navigate(TvProfileRoute)
     environment.auth.acknowledge(pending.id)
 }

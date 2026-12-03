@@ -7,10 +7,12 @@ import com.quizzgame.core.error.operation.OperationKind
 import com.quizzgame.core.error.operation.RetrySafety
 import com.quizzgame.core.error.policy.DefaultErrorDecisionPolicy
 import com.quizzgame.core.presentation.BaseViewModel
+import com.quizzgame.shared.commerce.domain.scenario.CommerceInvalidation
 import com.quizzgame.shared.quizentry.domain.entity.QuizEntryResult
 import com.quizzgame.shared.quizentry.domain.usecase.LoadQuizEntryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -18,13 +20,19 @@ import javax.inject.Inject
 internal class MobileQuizEntryViewModel @Inject constructor(
     private val loadQuizEntryUseCase: LoadQuizEntryUseCase,
     savedState: SavedStateHandle,
+    invalidation: CommerceInvalidation = CommerceInvalidation(),
 ) : BaseViewModel<MobileQuizEntryState, MobileQuizEntryIntent, Nothing>() {
     private var loading: Job? = null
 
     private val saved = savedState
     private var entryId: String? = savedState["entryId"]
 
-    init { if (entryId != null) load() }
+    init {
+        if (entryId != null) load()
+        viewModelScope.launch {
+            invalidation.revision.drop(1).collect { load(keepContent = true) }
+        }
+    }
 
     override fun createInitialState(): MobileQuizEntryState = MobileQuizEntryState.Loading
 
@@ -49,10 +57,11 @@ internal class MobileQuizEntryViewModel @Inject constructor(
         }
     }
 
-    private fun load() {
-        if (loading?.isActive == true) return
+    private fun load(keepContent: Boolean = false) {
+        if (loading?.isActive == true && !keepContent) return
+        loading?.cancel()
         val requestedId = entryId ?: return
-        updateState { MobileQuizEntryState.Loading }
+        if (!keepContent) updateState { MobileQuizEntryState.Loading }
         loading = viewModelScope.launch {
             val next = when (val result = loadQuizEntryUseCase(requestedId)) {
                 is QuizEntryResult.Loaded -> MobileQuizEntryState.Content(result.content)

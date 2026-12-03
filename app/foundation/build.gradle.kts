@@ -13,6 +13,7 @@ dependencies {
     api(projects.core.session)
     api(projects.core.error.foundation)
     api(libs.androidx.lifecycle.viewmodel)
+    implementation(projects.shared.commerce)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.navigation3)

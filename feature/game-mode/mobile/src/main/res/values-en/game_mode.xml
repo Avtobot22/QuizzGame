@@ -1,0 +1,30 @@
+<resources>
+    <string name="game_mode_title_modes">Choose a mode</string>
+    <string name="game_mode_title_offers">Access options</string>
+    <string name="game_mode_back">Back</string>
+    <string name="game_mode_loading">Loading</string>
+    <string name="game_mode_retry">Refresh</string>
+    <string name="game_mode_sign_in">Sign in</string>
+    <string name="game_mode_play">Create room</string>
+    <string name="game_mode_resume">Resume room</string>
+    <string name="game_mode_creating">Creating room…</string>
+    <string name="game_mode_requires_access">Paid access</string>
+    <string name="game_mode_host_auth">Sign in to create a room.</string>
+    <string name="game_mode_play_on_tv">Create the room on Android TV.</string>
+    <string name="game_mode_unavailable">Currently unavailable</string>
+    <string name="game_mode_open">Access granted</string>
+    <string name="game_mode_free">Free</string>
+    <string name="game_mode_rental_ready">Rental starts when the game begins</string>
+    <string name="game_mode_rental_until">Rented until %1$s</string>
+    <string name="game_mode_rental_activate">Activate by %1$s</string>
+    <string name="game_mode_rental_expired">Rental expired</string>
+    <string name="game_mode_no_modes">Modes are currently unavailable for this quiz.</string>
+    <plurals name="game_mode_count">
+        <item quantity="one">%d mode</item>
+        <item quantity="other">%d modes</item>
+    </plurals>
+    <plurals name="game_mode_questions">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
+</resources>

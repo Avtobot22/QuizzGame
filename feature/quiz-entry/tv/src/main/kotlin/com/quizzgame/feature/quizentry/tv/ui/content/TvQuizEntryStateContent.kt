@@ -8,7 +8,6 @@ import com.quizzgame.feature.quizentry.tv.presentation.TvQuizEntryIntent
 import com.quizzgame.feature.quizentry.tv.presentation.TvQuizEntryState
 import com.quizzgame.feature.quizentry.tv.ui.status.TvQuizEntryError
 import com.quizzgame.feature.quizentry.tv.ui.status.TvQuizEntryLoading
-import com.quizzgame.shared.room.domain.entity.result.RoomFailureReason
 
 @Composable
 internal fun TvQuizEntryStateContent(
@@ -16,8 +15,8 @@ internal fun TvQuizEntryStateContent(
     onIntent: (TvQuizEntryIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier,
-    onSignIn: (playAfterSignIn: Boolean) -> Unit,
-    authenticated: Boolean = false,
+    onSignIn: () -> Unit,
+    onModes: () -> Unit = {},
 ) {
     Box(modifier.fillMaxSize()) {
         when (state) {
@@ -25,21 +24,14 @@ internal fun TvQuizEntryStateContent(
             is TvQuizEntryState.Error -> TvQuizEntryError(
                 state.spec,
                 { onIntent(TvQuizEntryIntent.Retry) },
-                onSignIn = { onSignIn(false) },
+                onSignIn = onSignIn,
                 onBack = onBack,
             )
             is TvQuizEntryState.Content -> TvQuizEntryContent(
                 state.value,
                 onBack,
                 Modifier.fillMaxSize(),
-                room = state.room,
-                onIntent = onIntent,
-                onSignIn = { onSignIn(true) }.takeIf {
-                    !authenticated && (
-                        state.value.requiresAuthentication ||
-                            state.room.failure?.reason == RoomFailureReason.HOST_AUTH_REQUIRED
-                        )
-                },
+                onModes = onModes,
             )
         }
     }

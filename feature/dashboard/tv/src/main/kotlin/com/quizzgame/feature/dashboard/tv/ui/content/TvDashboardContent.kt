@@ -41,21 +41,28 @@ internal fun TvDashboardContent(
     val selected = state.snapshot.active as DashboardTabRoute
     var contentFocused by rememberSaveable { mutableStateOf(false) }
     var profileFocused by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(dashboard.tabs, selected) {
-        if (dashboard.tabs.none { it.id == selected.id && it.enabled }) {
-            navigator.switchTopLevel(DashboardTabRoute(primary.id))
+    var restoringContentFocus by remember { mutableStateOf(contentFocused) }
+    val back: () -> Unit = {
+        if (state.snapshot.activeEntries.size > 1) {
+            contentFocused = true
+            restoringContentFocus = true
         }
+        navigator.back()
     }
+    EnsureActiveTab(dashboard, selected, primary.id, navigator)
     val provider = rememberFeatureEntryProvider(
         graphs,
-        dashboardContext(dashboard, navigator, contentFocused) { contentFocused = true },
+        dashboardContext(dashboard, navigator, contentFocused, back) { contentFocused = true },
     )
     MainNavigationHost(
         entries = state.decoratedEntries(provider),
         placement = NavigationChromePlacement.TOP,
-        onBack = { navigator.back() },
+        onBack = back,
         consumedInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
-        sceneContentModifier = Modifier.onFocusChanged { if (it.hasFocus) contentFocused = true }.focusGroup(),
+        sceneContentModifier = Modifier.dashboardContentFocus {
+            restoringContentFocus = false
+            contentFocused = true
+        },
     ) { visible ->
         TvDashboardBar(
             dashboard,
@@ -68,13 +75,37 @@ internal fun TvDashboardContent(
                 contentFocused = true
             },
             onBarFocus = { isProfile ->
-                profileFocused = isProfile
-                contentFocused = false
+                if (!restoringContentFocus) {
+                    profileFocused = isProfile
+                    contentFocused = false
+                }
             },
         )
     }
     BackHandler(enabled = state.snapshot.activeEntries.size > 1 || contentFocused) {
-        if (state.snapshot.activeEntries.size > 1) navigator.back() else contentFocused = false
+        if (state.snapshot.activeEntries.size > 1) {
+            back()
+        } else {
+            restoringContentFocus = false
+            contentFocused = false
+        }
+    }
+}
+
+private fun Modifier.dashboardContentFocus(onFocus: () -> Unit): Modifier =
+    onFocusChanged { if (it.hasFocus) onFocus() }.focusGroup()
+
+@Composable
+private fun EnsureActiveTab(
+    dashboard: Dashboard,
+    selected: DashboardTabRoute,
+    primary: DashboardTabId,
+    navigator: AppNavigator,
+) {
+    LaunchedEffect(dashboard.tabs, selected) {
+        if (dashboard.tabs.none { it.id == selected.id && it.enabled }) {
+            navigator.switchTopLevel(DashboardTabRoute(primary))
+        }
     }
 }
 
@@ -82,6 +113,7 @@ private fun dashboardContext(
     dashboard: Dashboard,
     navigator: AppNavigator,
     contentFocused: Boolean,
+    back: () -> Unit,
     onRequestFocus: () -> Unit,
 ): DashboardContext {
     val settings = DashboardTabRoute(DashboardTabId.SETTINGS)
@@ -92,7 +124,7 @@ private fun dashboardContext(
             navigator.navigate(it)
             true
         },
-        back = { navigator.back() },
+        back = back,
         openInFeed = { destination ->
             if (dashboard.tabs.any { it.id == feed.id && it.enabled }) {
                 if (navigator.state.snapshot.active != feed) navigator.switchTopLevel(feed)
@@ -102,6 +134,25 @@ private fun dashboardContext(
                 false
             }
         },
+        openLibrary = {
+            val library = DashboardTabRoute(DashboardTabId.LIBRARY)
+            if (dashboard.tabs.any { it.id == library.id && it.enabled }) {
+                navigator.switchTopLevel(library)
+                true
+            } else {
+                false
+            }
+        },
+        openFeed = {
+            if (dashboard.tabs.any { it.id == feed.id && it.enabled }) {
+                navigator.switchTopLevel(feed)
+                onRequestFocus()
+                true
+            } else {
+                false
+            }
+        },
+        activeTab = (navigator.state.snapshot.active as DashboardTabRoute).id,
         openSettings = {
             if (dashboard.tabs.any { it.id == settings.id && it.enabled }) {
                 navigator.switchTopLevel(settings)

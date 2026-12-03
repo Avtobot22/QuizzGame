@@ -13,4 +13,5 @@
     <string name="entry_bookmarked">Bookmarked</string>
     <string name="entry_in_progress">In progress</string>
     <string name="entry_completed">Game completed</string>
+    <string name="entry_join_room">Join a game</string>
 </resources>

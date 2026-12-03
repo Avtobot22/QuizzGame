@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.media.android.CatalogMediaLoader
@@ -23,7 +22,6 @@ fun QuizzMobileMedia(
     localResource: Int? = null,
     placeholderBrush: Brush? = null,
     cropToFill: Boolean = false,
-    fadeTo: Color? = null,
 ) {
     if (media is MediaSpec.Icon && localResource != null) {
         Icon(
@@ -43,6 +41,5 @@ fun QuizzMobileMedia(
         modifier,
         placeholderBrush,
         cropToFill,
-        fadeTo,
     )
 }
