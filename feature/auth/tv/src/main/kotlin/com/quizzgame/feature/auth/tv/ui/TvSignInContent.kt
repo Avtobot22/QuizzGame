@@ -2,7 +2,6 @@ package com.quizzgame.feature.auth.tv.ui
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
@@ -78,7 +76,6 @@ private fun TvAuthStage(
     onGoogle: () -> Unit,
     back: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     QuizzTvCenteredContent {
         if (state.methodsUnavailable) {
             TvAuthStepContent(state, elapsed, back, onIntent, onGoogle)
@@ -87,8 +84,7 @@ private fun TvAuthStage(
         TvAuthIntro(state, recovery)
         Column(
             Modifier.widthIn(max = 500.dp).fillMaxWidth()
-                .background(colors.surfaceVariant.copy(alpha = 0.35f), MaterialTheme.shapes.extraLarge)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
