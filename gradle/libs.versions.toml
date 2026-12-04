@@ -1,4 +1,5 @@
 [versions]
+play-billing = "9.1.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 zxing = "3.5.4"
@@ -7,8 +8,8 @@ googlePlayBase = "18.11.1"
 paging = "3.5.3"
 coil = "3.6.3"
 agp = "9.3.3"
-kotlin = "2.4.21"
-composeBom = "2026.11.01"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 activity = "1.13.0"
 tvMaterial = "1.1.0"
 detekt = "1.23.8"
@@ -28,13 +29,14 @@ coroutines = "1.11.0"
 lifecycle = "2.11.1"
 datastore = "1.3.0"
 tink = "1.24.0"
-hilt = "2.60.1"
+hilt = "2.61"
 ksp = "2.3.14"
 navigation3 = "1.2.2"
 androidxHilt = "1.4.0"
 androidxAnnotationExperimental = "1.6.0"
 
 [libraries]
+play-billing = { module = "com.android.billingclient:billing-ktx", version.ref = "play-billing" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
@@ -68,6 +70,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-compose-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

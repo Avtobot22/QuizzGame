@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MobileFeedSectionHeader(title: String?, modifier: Modifier = Modifier, subtitle: String? = null) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         title?.let {
             Text(it, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         }

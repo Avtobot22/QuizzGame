@@ -1,0 +1,19 @@
+{
+  "orderId": "order-example",
+  "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+  "modeId": "friends",
+  "offerId": "friends-rent",
+  "provider": "googlePlay",
+  "channel": "googlePlay",
+  "status": "requiresAction",
+  "createdAt": "2026-11-28T09:00:00Z",
+  "updatedAt": "2026-11-28T09:00:00Z",
+  "checkout": {
+    "provider": "googlePlay",
+    "productId": "example.quiz.friends",
+    "purchaseOptionId": "rent",
+    "accountBinding": "example-account-pseudonym",
+    "orderBinding": "example-order-pseudonym",
+    "expiresAt": "2026-11-28T09:15:00Z"
+  }
+}

@@ -11,6 +11,8 @@ class AndroidHiltConventionPlugin : Plugin<Project> {
             dependencies.add("implementation", libs.hilt.android)
             dependencies.add("implementation", libs.androidx.annotation.experimental)
             dependencies.add("ksp", libs.hilt.compiler)
+            // Hilt 2.61 подтягивает kotlin-metadata-jvm 2.3.21, который не читает метаданные Kotlin 2.5.
+            dependencies.add("ksp", libs.kotlin.metadata.jvm)
         }
     }
 }

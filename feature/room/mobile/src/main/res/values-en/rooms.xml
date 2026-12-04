@@ -11,7 +11,6 @@
     <string name="room_starting_description">You’re in the room. Keep an eye on the TV while the game gets ready.</string>
     <string name="room_to_play">Back to Play</string>
     <string name="room_open_from_play">Open the room again from Play.</string>
-    <string name="room_try_open_again">Try opening the room again.</string>
     <plurals name="room_game_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
@@ -20,4 +19,8 @@
         <item quantity="one">about %d minute</item>
         <item quantity="other">about %d minutes</item>
     </plurals>
+    <string name="room_ready_count">Ready: %1$d</string>
+    <string name="room_leave_pending">Leaving the room</string>
+    <string name="room_stay">Stay in the room</string>
+    <string name="room_transition_reconnecting">The game status will update when the connection returns.</string>
 </resources>

@@ -14,6 +14,10 @@ internal class MobileProfilePreviewProvider : PreviewParameterProvider<ProfileSt
         ProfileState.Ready(PlayerProfile.Guest),
         ProfileState.Ready(PlayerProfile.SignedIn(1, sampleUser)),
         ProfileState.Ready(PlayerProfile.SignedIn(1, sampleUser.copy(displayName = null))),
+        ProfileState.Ready(
+            PlayerProfile.SignedIn(1, sampleUser),
+            editor = NicknameEditorState("Александр", savedNickname = "Александр"),
+        ),
         ProfileState.Ready(PlayerProfile.SignedIn(1, sampleUser), editor = NicknameEditorState("QuizOtter-482")),
         ProfileState.Ready(
             PlayerProfile.SignedIn(1, sampleUser),

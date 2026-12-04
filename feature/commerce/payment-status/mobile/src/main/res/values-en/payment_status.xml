@@ -1,0 +1,21 @@
+<resources>
+    <string name="commerce_title_modes">Choose a mode</string>
+    <string name="commerce_title_payment">Payment</string>
+    <string name="commerce_back">Back</string>
+    <string name="commerce_open">Access granted</string>
+    <string name="commerce_revoked">Access revoked</string>
+    <string name="commerce_pending">Payment is pending</string>
+    <string name="commerce_verifying">Verifying payment</string>
+    <string name="commerce_failed">Payment did not complete</string>
+    <string name="commerce_check">Check status</string>
+    <string name="commerce_verifying_description">Your order status will update here once the payment is confirmed.</string>
+    <string name="commerce_pending_description">Confirmation may take a while. You can check the status here.</string>
+    <string name="commerce_action_required">Payment requires action</string>
+    <string name="commerce_action_required_description">If Google Play asked for confirmation, complete it and check the status.</string>
+    <string name="commerce_open_description">You can play this mode now. Find your purchase or rental in the Library tab.</string>
+    <string name="commerce_failed_description">Return to access options if you want to try again.</string>
+    <string name="commerce_revoked_description">This order no longer grants access to the game.</string>
+    <string name="commerce_status_unavailable">Couldn’t check status</string>
+    <string name="commerce_return_offers">Back to access options</string>
+    <string name="commerce_checking">Checking…</string>
+</resources>

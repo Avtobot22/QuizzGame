@@ -1,0 +1,11 @@
+<resources>
+    <string name="catalog_commerce_library">In library</string>
+    <string name="catalog_commerce_rental">Rented</string>
+    <string name="catalog_commerce_partial">Paid modes available</string>
+    <string name="catalog_commerce_buy">Buy</string>
+    <string name="catalog_commerce_rent">Rent</string>
+    <string name="catalog_commerce_buy_or_rent">Buy or rent</string>
+    <string name="catalog_commerce_unavailable">Unavailable</string>
+    <string name="catalog_commerce_select_mode">Choose a mode</string>
+    <string name="catalog_commerce_reload_modes">Refresh modes</string>
+</resources>

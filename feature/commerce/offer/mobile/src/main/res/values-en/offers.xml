@@ -1,0 +1,22 @@
+<resources>
+    <string name="commerce_title_offers">Get the game</string>
+    <string name="commerce_back">Back</string>
+    <string name="commerce_loading">Loading</string>
+    <string name="commerce_retry">Refresh</string>
+    <string name="commerce_sign_in">Sign in</string>
+    <string name="commerce_buy">Buy</string>
+    <string name="commerce_rent">Rent</string>
+    <string name="commerce_permanent">Permanent access to these modes.</string>
+    <string name="commerce_rental">Starts with your first game. No auto-renewal.</string>
+    <string name="commerce_coverage">Modes: %1$s</string>
+    <string name="commerce_friends">With friends</string>
+    <string name="commerce_turbo">Turbo</string>
+    <string name="commerce_opening">Opening Google Play…</string>
+    <string name="commerce_no_offers">Refresh the offers or return to the mode selection.</string>
+    <string name="commerce_purchase_label">Buy to keep</string>
+    <string name="commerce_rental_label">Rent for 7 days</string>
+    <string name="commerce_priced_action">%1$s for %2$s</string>
+    <string name="commerce_no_offers_title">Offers unavailable</string>
+    <string name="commerce_google_play">Checkout with Google Play</string>
+    <string name="commerce_activation_deadline">Activate by %1$s</string>
+</resources>

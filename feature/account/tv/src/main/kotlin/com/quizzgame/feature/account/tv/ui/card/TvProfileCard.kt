@@ -1,23 +1,29 @@
 package com.quizzgame.feature.account.tv.ui.card
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.LocalContentColor
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
-import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
+import com.quizzgame.core.designsystem.tv.media.QuizzTvGameCard
 import com.quizzgame.core.navigation.focus.TvEntryFocus
-import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.QuizzProfileAvatar
 import com.quizzgame.core.ui.QuizzProfileIdentity
 import com.quizzgame.core.ui.QuizzProfilePanel
@@ -50,25 +56,16 @@ internal fun TvProfileLoaded(
                 val displayName = user.displayName?.let(PlayerNickname::normalize)
                 val editFocus = remember { FocusRequester() }
                 ProfileIdentity(
-                    title = displayName ?: stringResource(R.string.profile_signed_in),
-                    subtitle = stringResource(R.string.profile_nickname_description),
+                    title = stringResource(R.string.profile_signed_in),
+                    subtitle = user.email ?: user.phoneNumber,
                     displayName = displayName,
                 ) {
-                    QuizzTvButton(
+                    TvProfileNickname(
+                        displayName,
                         { onIntent(ProfileIntent.EditNickname) },
                         Modifier.focusRequester(editFocus).testTag(TvProfileTags.EDIT_NICKNAME),
-                        style = QuizzTvButtonStyle.SECONDARY,
                         enabled = !state.refreshing,
-                    ) {
-                        val label = if (displayName == null) {
-                            R.string.profile_nickname_add
-                        } else {
-                            R.string.profile_nickname_edit
-                        }
-                        QuizzIconLabel(UiR.drawable.ic_quizz_edit, tint = LocalContentColor.current) {
-                            Text(stringResource(label))
-                        }
-                    }
+                    )
                 }
                 state.editor?.let { TvNicknameEditor(it, editFocus, onIntent) }
             }
@@ -102,9 +99,9 @@ private fun ProfileIdentity(
 ) {
     val colors = MaterialTheme.colorScheme
     QuizzProfilePanel(
-        colors.surfaceVariant.copy(alpha = 0.35f),
+        colors.surface,
         colors.primaryContainer,
-        MaterialTheme.shapes.extraLarge,
+        MaterialTheme.shapes.large,
     ) {
         QuizzProfileIdentity(avatar = {
             QuizzProfileAvatar(
@@ -121,5 +118,39 @@ private fun ProfileIdentity(
             }
         }
         action()
+    }
+}
+
+@Composable
+private fun TvProfileNickname(
+    nickname: String?,
+    onEdit: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val editLabel = if (nickname == null) R.string.profile_nickname_add else R.string.profile_nickname_edit
+    QuizzTvGameCard(
+        onEdit,
+        modifier.fillMaxWidth(),
+        enabled = enabled,
+        containerColor = colors.surfaceVariant,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.profile_nickname_label),
+                    style = typography.labelLarge,
+                    color = colors.onSurfaceVariant,
+                )
+                Text(nickname ?: stringResource(R.string.profile_nickname_missing), style = typography.titleMedium)
+            }
+            Icon(painterResource(UiR.drawable.ic_quizz_edit), stringResource(editLabel), Modifier.size(20.dp))
+        }
     }
 }

@@ -1,33 +1,35 @@
 package com.quizzgame.feature.account.mobile.ui.card
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzButton
-import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
 import com.quizzgame.core.designsystem.mobile.QuizzMobileSkeleton
 import com.quizzgame.core.designsystem.mobile.QuizzNoticeAction
 import com.quizzgame.core.designsystem.mobile.QuizzNoticeBanner
-import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.QuizzProfileAvatar
 import com.quizzgame.core.ui.QuizzProfileIdentity
 import com.quizzgame.core.ui.QuizzProfilePanel
-import com.quizzgame.core.ui.quizzSkeleton
+import com.quizzgame.core.ui.QuizzProfileSkeleton
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusIcon
-import com.quizzgame.core.ui.tokens.QuizzIdentityDimensions
 import com.quizzgame.feature.account.mobile.R
 import com.quizzgame.feature.account.mobile.ui.tags.MobileProfileTags
 import com.quizzgame.shared.account.domain.entity.PlayerNickname
@@ -49,49 +51,62 @@ internal fun ProfileCard(
         return
     }
     val nickname = user?.displayName?.let(PlayerNickname::normalize)
-    val title = if (guest) {
-        stringResource(R.string.mobile_profile_guest)
-    } else {
-        nickname ?: stringResource(R.string.mobile_profile_member)
-    }
-    val description = if (guest) {
-        stringResource(R.string.mobile_profile_guest_description)
-    } else {
-        user?.email ?: user?.phoneNumber ?: stringResource(R.string.mobile_profile_member_description)
-    }
+    val title = stringResource(if (guest) R.string.mobile_profile_guest else R.string.mobile_profile_member)
+    val identifier = user?.email ?: user?.phoneNumber
     val colors = MaterialTheme.colorScheme
-    QuizzProfilePanel(colors.surfaceContainer, colors.primaryContainer, MaterialTheme.shapes.extraLarge) {
+    QuizzProfilePanel(colors.surfaceContainerLow, colors.primaryContainer, MaterialTheme.shapes.large) {
         QuizzProfileIdentity(avatar = {
             QuizzProfileAvatar(
                 nickname,
                 colors.primaryContainer,
                 colors.onPrimaryContainer,
-                MaterialTheme.typography.headlineSmall,
-                Modifier.size(QuizzIdentityDimensions.mobileAvatar.dp),
+                MaterialTheme.typography.titleLarge,
+                Modifier.size(ProfileAvatarSize),
             )
         }) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            if (!guest) {
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            val subtitle = if (guest) stringResource(R.string.mobile_profile_guest_description) else identifier
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
         if (guest) {
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            QuizzButton(
-                onSignIn,
-                Modifier.fillMaxWidth().testTag(MobileProfileTags.SIGN_IN),
-            ) { Text(stringResource(R.string.mobile_profile_sign_in)) }
+            QuizzButton(onSignIn, Modifier.fillMaxWidth().testTag(MobileProfileTags.SIGN_IN)) {
+                Text(stringResource(R.string.mobile_profile_sign_in))
+            }
         } else {
-            QuizzButton(
-                onEditNickname,
-                Modifier.fillMaxWidth().testTag(MobileProfileTags.EDIT_NICKNAME),
-                style = if (nickname == null) QuizzButtonStyle.FILLED else QuizzButtonStyle.OUTLINED,
-                enabled = !refreshing,
-            ) {
+            ProfileNickname(nickname, !refreshing, onEditNickname)
+        }
+    }
+}
+
+@Composable
+private fun ProfileNickname(nickname: String?, enabled: Boolean, onEdit: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = colors.surfaceContainerLow,
+    ) {
+        Row(
+            Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.profile_nickname_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onSurfaceVariant,
+                )
+                Text(
+                    nickname ?: stringResource(R.string.profile_nickname_missing),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            IconButton(onEdit, Modifier.testTag(MobileProfileTags.EDIT_NICKNAME), enabled = enabled) {
                 val label = if (nickname == null) R.string.profile_nickname_add else R.string.profile_nickname_edit
-                QuizzIconLabel(UiR.drawable.ic_quizz_edit, tint = LocalContentColor.current) {
-                    Text(stringResource(label))
-                }
+                Icon(painterResource(UiR.drawable.ic_quizz_edit), stringResource(label))
             }
         }
     }
@@ -122,17 +137,15 @@ private fun ProfileRecovery(refreshing: Boolean, onRetry: () -> Unit) {
 
 @Composable
 internal fun ProfileLoading() {
-    val colors = MaterialTheme.colorScheme
-    val shapes = MaterialTheme.shapes
     QuizzMobileSkeleton(stringResource(R.string.mobile_profile_loading), Modifier.fillMaxWidth()) {
-        QuizzProfilePanel(colors.surfaceContainer, colors.primaryContainer, shapes.extraLarge) {
-            QuizzProfileIdentity(avatar = {
-                Box(Modifier.size(QuizzIdentityDimensions.mobileAvatar.dp).quizzSkeleton(CircleShape))
-            }) {
-                Box(Modifier.fillMaxWidth(0.52f).height(22.dp).quizzSkeleton())
-                Box(Modifier.fillMaxWidth(0.79f).height(16.dp).quizzSkeleton())
-            }
-            Box(Modifier.fillMaxWidth().height(48.dp).quizzSkeleton(shapes.large))
-        }
+        QuizzProfileSkeleton(
+            MaterialTheme.colorScheme.surfaceContainerLow,
+            MaterialTheme.shapes.large,
+            ProfileAvatarSize,
+            64.dp,
+            MaterialTheme.shapes.medium,
+        )
     }
 }
+
+private val ProfileAvatarSize = 56.dp

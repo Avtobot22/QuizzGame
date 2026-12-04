@@ -14,6 +14,7 @@ import com.quizzgame.core.navigation.effect.NavigationResultEffect
 import com.quizzgame.feature.feed.tv.presentation.TvFeedIntent
 import com.quizzgame.feature.feed.tv.presentation.TvFeedViewModel
 import com.quizzgame.feature.feed.tv.ui.content.TvPagedFeedContent
+import com.quizzgame.feature.feed.tv.ui.content.rememberTvFeedFocus
 import com.quizzgame.feature.feed.tv.ui.paging.TvFeedPagingEffects
 import com.quizzgame.feature.feed.tv.ui.status.TvFeedEmpty
 import com.quizzgame.feature.feed.tv.ui.status.TvFeedLoading
@@ -30,17 +31,21 @@ fun TvFeedScreen(
     val viewModel: TvFeedViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = viewModel.feed.collectAsLazyPagingItems()
+    val hasContent = sections.itemCount > 0
+    val focus = rememberTvFeedFocus(sections, state.position, requestFocus && hasContent) {
+        viewModel.onIntent(TvFeedIntent.RememberPosition(it))
+    }
     TvFeedPagingEffects(viewModel.events, sections)
     NavigationResultEffect(state.destination, { viewModel.onIntent(TvFeedIntent.NavigationHandled) }, onOpenEntry)
     val refresh = sections.loadState.refresh
     Box(modifier.fillMaxSize()) {
         when {
-            sections.itemCount > 0 -> TvPagedFeedContent(
+            hasContent -> TvPagedFeedContent(
                 sections,
                 viewModel::onIntent,
                 viewModel::items,
                 state,
-                requestFocus,
+                focus,
                 Modifier,
                 onSignIn,
             )

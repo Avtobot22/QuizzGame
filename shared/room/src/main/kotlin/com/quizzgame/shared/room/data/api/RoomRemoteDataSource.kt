@@ -3,6 +3,7 @@ package com.quizzgame.shared.room.data.api
 import com.quizzgame.core.network.api.ApiCallExecutor
 import com.quizzgame.core.network.auth.AuthPolicy
 import com.quizzgame.core.network.auth.RequestPolicy
+import com.quizzgame.shared.catalog.domain.entity.GameModeId
 import com.quizzgame.shared.room.data.dto.admission.CreateRoomRequest
 import com.quizzgame.shared.room.data.dto.admission.JoinRoomRequest
 import com.quizzgame.shared.room.data.dto.command.ReadyRequest
@@ -23,13 +24,24 @@ internal class RoomRemoteDataSource @Inject constructor(
     private val executor: ApiCallExecutor,
     private val links: RoomJoinLink,
 ) {
-    suspend fun create(entry: UUID, installation: String, key: UUID, owner: Long?): RoomResult<AcquiredRoom> =
+    suspend fun create(
+        entry: UUID,
+        installation: String,
+        key: UUID,
+        owner: Long?,
+        modeId: GameModeId = GameModeId.Friends,
+    ): RoomResult<AcquiredRoom> =
         executor.call(RoomApi::class.java) {
-            create(CreateRoomRequest(entry.toString(), installation), key.toString(), admissionPolicy(owner))
+            create(
+                CreateRoomRequest(entry.toString(), installation, modeId.value),
+                key.toString(),
+                admissionPolicy(owner),
+            )
         }.mapRoom {
             val snapshot = it.room.toDomain(RoomRole.HOST, links)
             val credential = it.credential.toDomain()
             require(snapshot.entry.id == entry && snapshot.join != null && credential.role == RoomRole.HOST)
+            require(snapshot.modeId == modeId || snapshot.modeId == null && modeId == GameModeId.Friends)
             AcquiredRoom(StoredRoom(snapshot.roomId, credential, null, owner), snapshot)
         }
 

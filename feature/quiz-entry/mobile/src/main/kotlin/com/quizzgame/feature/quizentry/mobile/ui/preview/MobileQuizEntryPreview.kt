@@ -15,5 +15,5 @@ import com.quizzgame.feature.quizentry.mobile.ui.MobileQuizEntryStateContent
 private fun MobileQuizEntryPreview(
     @PreviewParameter(MobileQuizEntryPreviewProvider::class) state: MobileQuizEntryState,
 ) {
-    QuizzMobilePreviewScreen { MobileQuizEntryStateContent(state, {}, {}, {}) }
+    QuizzMobilePreviewScreen { MobileQuizEntryStateContent(state, {}, {}, {}, onModes = {}) }
 }

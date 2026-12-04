@@ -3,6 +3,7 @@ package com.quizzgame.feature.room.mobile.ui.preview
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.quizzgame.core.error.failure.AppFailure
 import com.quizzgame.core.error.failure.ConnectivityKind
+import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyGameInfo
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyIntent
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyState
@@ -30,7 +31,7 @@ internal class MobileLobbyPreviewProvider : PreviewParameterProvider<MobileLobby
     private val lev = RoomParticipant(ParticipantId(UUID(0, 3)), "Лев", false, RoomConnection.RECONNECTING)
     private val room = RoomSnapshot(
         roomId,
-        RoomEntry(UUID(0, 4), "Обо всём на свете"),
+        RoomEntry(UUID(0, 4), "Космическое путешествие"),
         RoomPhase.LOBBY,
         3,
         RoomCapacity(2, 16),
@@ -43,18 +44,26 @@ internal class MobileLobbyPreviewProvider : PreviewParameterProvider<MobileLobby
     private val content = MobileLobbyState(
         RoomStreamState.Active(room),
         self = maya.id,
-        gameInfo = MobileLobbyGameInfo("Вопросы о кино, науке и путешествиях.", 12, 600),
+        gameInfo = MobileLobbyGameInfo(
+            "Вопросы о планетах, звёздах и космических экспедициях.",
+            12,
+            600,
+            MediaSpec.Asset("quiz.cover.space"),
+        ),
     )
     private val leaveError = RoomLobbyCommandError(
         MobileLobbyIntent.Leave,
         RoomFailure(AppFailure.Connectivity(ConnectivityKind.TIMEOUT), uncertain = true),
     )
+    private val starting = room.copy(phase = RoomPhase.STARTING)
+    private val started = RoomStreamState.Started(UUID(0, 5), starting)
+
     override val values = sequenceOf(
         MobileLobbyState(),
         content,
         content.copy(stream = RoomStreamState.Active(room.copy(players = emptyList()))),
         content.copy(stream = RoomStreamState.Reconnecting(room)),
-        content.copy(stream = RoomStreamState.Active(room.copy(phase = RoomPhase.STARTING))),
+        content.copy(stream = RoomStreamState.Active(starting)),
         MobileLobbyState(RoomStreamState.Ended(roomId, RoomFailureReason.CLOSED)),
         MobileLobbyState(RoomStreamState.Failed(RoomFailure(AppFailure.InvalidServerData))),
         MobileLobbyState(RoomStreamState.Reconnecting(last = null)),
@@ -64,10 +73,17 @@ internal class MobileLobbyPreviewProvider : PreviewParameterProvider<MobileLobby
                 RoomFailure(AppFailure.InvalidServerData),
             ),
         ),
-        MobileLobbyState(RoomStreamState.Started(UUID(0, 5)), self = maya.id),
+        content.copy(stream = started),
         content.copy(gameInfo = null),
         content.copy(stream = RoomStreamState.Active(room.copy(phase = RoomPhase.IN_GAME))),
         content.copy(stream = RoomStreamState.Reconnecting(room), commandError = leaveError),
-        MobileLobbyState(RoomStreamState.Started(UUID(0, 5)), self = maya.id, commandError = leaveError),
+        content.copy(stream = started, commandError = leaveError),
+        content.copy(stream = started, pendingCommand = MobileLobbyIntent.Leave),
+        content.copy(stream = started.copy(connected = false)),
+        content.copy(stream = RoomStreamState.Active(starting), gameInfo = null),
+        content.copy(
+            stream = RoomStreamState.Failed(RoomFailure(AppFailure.Connectivity(ConnectivityKind.TIMEOUT))),
+            lastEntry = room.entry,
+        ),
     )
 }

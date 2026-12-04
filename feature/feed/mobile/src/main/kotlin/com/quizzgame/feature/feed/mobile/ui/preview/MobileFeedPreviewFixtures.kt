@@ -20,7 +20,7 @@ internal object MobileFeedPreviewFixtures {
                 entryId = "entry-$index",
                 title = if (index == 0) "Кино и сериалы" else "Большой квиз о путешествиях и открытиях",
                 subtitle = if (index == 0) "От киноклассики до сериалов" else "Страны, города и маршруты",
-                image = MediaSpec.Asset("quiz.cover"),
+                image = if (index == 0) MediaSpec.Asset("quiz.cover.cinema") else MediaSpec.Placeholder,
                 badge = if (index == 0) CatalogBadge("Новинка", true, null, null) else null,
                 user = QuizUserState(index != 0, if (status == PassingStatus.IN_PROGRESS) 0.45 else 0.0, status),
             )

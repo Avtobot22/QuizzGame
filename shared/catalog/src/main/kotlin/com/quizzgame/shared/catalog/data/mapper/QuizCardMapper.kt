@@ -15,7 +15,7 @@ fun FeedItemDto.toQuizCardOrNull(): QuizCard? = when (this) {
         QuizCard(
             catalogId(id), catalogId(entryId), title, subtitle, image.toCatalogMedia(),
             AppearanceMapper.color(style?.titleColor), AppearanceMapper.color(style?.subtitleColor),
-            badge?.toCatalogBadge(), user.toQuizUserState(),
+            badge?.toCatalogBadge(), user.toQuizUserState(), commerce.toCommerceSummary(),
         )
     }
 }

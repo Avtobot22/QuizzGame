@@ -17,10 +17,12 @@ internal fun TvPagedRail(
     state: TvFeedState,
     entryFocus: FocusRequester?,
     headerAction: (@Composable () -> Unit)?,
-    onOpen: (String) -> Unit,
+    onOpen: (QuizCard) -> Unit,
     onSignIn: () -> Unit,
     restoreCardId: String? = null,
+    restoreRevision: Int = 0,
     onFocused: (String) -> Unit = {},
+    featured: QuizCard? = null,
 ) {
     val flow = remember(items, rail.id, rail.snapshotId) { items(rail) }
     val cards = flow.collectAsLazyPagingItems()
@@ -32,6 +34,8 @@ internal fun TvPagedRail(
         pagingItems = cards,
         onSignIn = onSignIn,
         restoreCardId = restoreCardId,
+        restoreRevision = restoreRevision,
         onFocused = onFocused,
+        featured = featured,
     )
 }

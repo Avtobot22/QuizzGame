@@ -3,6 +3,7 @@ package com.quizzgame.shared.room.data.admission
 import com.quizzgame.core.error.failure.AppFailure
 import com.quizzgame.core.error.failure.StorageKind
 import com.quizzgame.core.session.lifecycle.SessionState
+import com.quizzgame.shared.catalog.domain.entity.GameModeId
 import com.quizzgame.shared.room.data.api.JoinAdmission
 import com.quizzgame.shared.room.data.api.RoomRemoteDataSource
 import com.quizzgame.shared.room.data.session.RoomSessionCoordinator
@@ -33,9 +34,13 @@ internal class RoomAdmission @Inject constructor(
     private val admission = Mutex()
     private var pending: Attempt? = null
 
-    override suspend fun create(entryId: String): RoomResult<RoomSession> {
+    override suspend fun create(
+        entryId: String,
+        modeId: GameModeId,
+        expectedOwner: SessionState.Ready?,
+    ): RoomResult<RoomSession> {
         val entry = entryId.roomUuid() ?: return invalidInput()
-        return acquire(Request.Create(entry))
+        return acquire(Request.Create(entry, modeId, expectedOwner))
     }
 
     override suspend fun join(
@@ -56,12 +61,17 @@ internal class RoomAdmission @Inject constructor(
             is RoomResult.Failed -> return@withLock saved
             is RoomResult.Success -> if (saved.value != null) return@withLock alreadyInRoom()
         }
-        val currentOwner = when (val current = accounts.state().value) {
+        val current = accounts.state().value
+        val currentOwner = when (current) {
             SessionState.Guest -> null
             is SessionState.Authenticated -> current.sessionGeneration
             else -> return@withLock RoomResult.Failed(RoomFailure(AppFailure.OperationInterrupted))
         }
-        if (request is Request.Join && accountGeneration != currentOwner) {
+        val ownerChanged = when (request) {
+            is Request.Create -> request.expectedOwner != null && request.expectedOwner != current
+            is Request.Join -> accountGeneration != currentOwner
+        }
+        if (ownerChanged) {
             return@withLock RoomResult.Failed(
                 RoomFailure(AppFailure.OperationInterrupted, RoomFailureReason.ACCOUNT_CHANGED),
             )
@@ -78,7 +88,7 @@ internal class RoomAdmission @Inject constructor(
         val attempt = pending?.takeIf { it.request == request && it.owner == owner }
             ?: Attempt(request, owner, UUID.randomUUID()).also { pending = it }
         val response = when (request) {
-            is Request.Create -> remote.create(request.entry, installation, attempt.key, owner)
+            is Request.Create -> remote.create(request.entry, installation, attempt.key, owner, request.modeId)
             is Request.Join -> remote.join(JoinAdmission(request.code, request.name, attempt.key), installation, owner)
         }
         val result = when (response) {
@@ -95,7 +105,7 @@ internal class RoomAdmission @Inject constructor(
         RoomResult.Failed(RoomFailure(AppFailure.OperationInterrupted, RoomFailureReason.ALREADY_IN_ROOM))
 
     private sealed interface Request {
-        data class Create(val entry: UUID) : Request
+        data class Create(val entry: UUID, val modeId: GameModeId, val expectedOwner: SessionState.Ready?) : Request
         data class Join(val code: String, val name: String) : Request
     }
 

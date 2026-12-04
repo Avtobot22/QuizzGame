@@ -1,0 +1,21 @@
+<resources>
+    <string name="commerce_title_modes">Выбрать режим</string>
+    <string name="commerce_title_payment">Оплата</string>
+    <string name="commerce_back">Назад</string>
+    <string name="commerce_open">Доступ открыт</string>
+    <string name="commerce_revoked">Доступ отозван</string>
+    <string name="commerce_pending">Оплата ожидает подтверждения</string>
+    <string name="commerce_verifying">Проверяем оплату</string>
+    <string name="commerce_failed">Оплата не завершена</string>
+    <string name="commerce_check">Проверить статус</string>
+    <string name="commerce_verifying_description">Как только платёж подтвердится, здесь появится статус заказа.</string>
+    <string name="commerce_pending_description">Подтверждение может занять время. Проверить статус можно здесь.</string>
+    <string name="commerce_action_required">Оплата требует действия</string>
+    <string name="commerce_action_required_description">Если Google Play запросил подтверждение, завершите его и проверьте статус.</string>
+    <string name="commerce_open_description">Теперь этот режим доступен в викторине. Доступ также появится в библиотеке.</string>
+    <string name="commerce_failed_description">Вернитесь к вариантам доступа, если хотите попробовать снова.</string>
+    <string name="commerce_revoked_description">Право на игру по этому заказу больше не действует.</string>
+    <string name="commerce_status_unavailable">Не удалось проверить статус</string>
+    <string name="commerce_return_offers">К вариантам доступа</string>
+    <string name="commerce_checking">Проверяем…</string>
+</resources>

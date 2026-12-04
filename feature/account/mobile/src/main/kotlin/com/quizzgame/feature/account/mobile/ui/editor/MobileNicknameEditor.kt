@@ -30,13 +30,13 @@ import com.quizzgame.shared.account.presentation.ProfileIntent
 
 @Composable
 internal fun MobileNicknameEditor(state: NicknameEditorState, onIntent: (ProfileIntent) -> Unit) {
-    val canSave = !state.saving && state.value.isNotBlank() && state.issue != NicknameEditorState.Issue.ACCOUNT_CHANGED
+    val canSave = state.canSave
     val save = { onIntent(ProfileIntent.SaveNickname) }
     val cancel = { onIntent(ProfileIntent.CancelNickname) }
     AlertDialog(
         modifier = Modifier.testTag(MobileProfileTags.NICKNAME_EDITOR),
         onDismissRequest = { if (!state.saving) cancel() },
-        title = { Text(stringResource(R.string.profile_nickname_label)) },
+        title = { Text(stringResource(R.string.profile_nickname_edit)) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -52,7 +52,7 @@ internal fun MobileNicknameEditor(state: NicknameEditorState, onIntent: (Profile
                     shape = MaterialTheme.shapes.medium,
                     enabled = !state.saving,
                     isError = state.issue == NicknameEditorState.Issue.INVALID_NAME,
-                    supportingText = { NicknameEditorHint(state.issue) },
+                    supportingText = { NicknameEditorHint(state) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (canSave) save() }),
                 )
@@ -78,13 +78,18 @@ internal fun MobileNicknameEditor(state: NicknameEditorState, onIntent: (Profile
 }
 
 @Composable
-private fun NicknameEditorHint(issue: NicknameEditorState.Issue?) {
+private fun NicknameEditorHint(state: NicknameEditorState) {
+    val issue = state.issue
     val message = when (issue) {
-        NicknameEditorState.Issue.INVALID_NAME    -> stringResource(R.string.profile_nickname_invalid)
+        NicknameEditorState.Issue.INVALID_NAME    -> stringResource(
+            R.string.profile_nickname_invalid,
+            PlayerNickname.MAX_LENGTH,
+        )
         NicknameEditorState.Issue.ACCOUNT_CHANGED -> stringResource(R.string.profile_nickname_account_changed)
         NicknameEditorState.Issue.SAVE_FAILURE    -> stringResource(R.string.profile_nickname_save_failed)
         null                                     -> stringResource(
             R.string.profile_nickname_hint,
+            state.characterCount,
             PlayerNickname.MAX_LENGTH,
         )
     }

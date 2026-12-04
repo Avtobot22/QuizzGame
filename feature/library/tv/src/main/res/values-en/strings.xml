@@ -1,0 +1,35 @@
+<resources>
+    <string name="library_title">My library</string>
+    <string name="library_sign_in_description">Sign in to view your purchases and rentals.</string>
+    <string name="library_sign_in">Sign in</string>
+    <string name="library_restore">Restore purchases</string>
+    <string name="library_restoring">Restoring purchases…</string>
+    <string name="library_restored">Library updated</string>
+    <string name="library_empty">Purchased and rented quizzes will appear here.</string>
+    <string name="library_reload">Refresh</string>
+    <string name="library_more">Show more</string>
+    <string name="library_loading">Loading library</string>
+    <string name="library_load_failed">Could not load your library.</string>
+    <string name="library_account_conflict">The purchase could not be linked to this account.</string>
+    <string name="library_unavailable">Currently unavailable</string>
+    <string name="library_item_fallback">Quiz</string>
+    <string name="library_friends">With friends</string>
+    <string name="library_turbo">Turbo</string>
+    <string name="library_free">Free</string>
+    <string name="library_owned">Purchased</string>
+    <string name="library_rental_ready">7 days from the first game</string>
+    <string name="library_rental_until">Until %1$s</string>
+    <string name="library_activate_before">Activate by %1$s</string>
+    <string name="library_rental_expired">Rental expired</string>
+    <string name="library_requires_access">This mode requires access.</string>
+    <string name="library_revoked">Access revoked</string>
+    <string name="library_sign_in_title">Your quizzes</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_load_failed_title">Library unavailable</string>
+    <string name="library_all">All</string>
+    <string name="library_purchased">Purchased</string>
+    <string name="library_rented">Rentals</string>
+    <string name="library_catalog">Explore games</string>
+    <string name="library_refreshing">Refreshing…</string>
+    <string name="library_all_count">All · %d</string>
+</resources>

@@ -7,15 +7,20 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import com.quizzgame.core.designsystem.mobile.preview.QuizzMobilePreviewScreen
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyIntent
+import com.quizzgame.feature.room.mobile.presentation.MobileLobbyState
 import com.quizzgame.feature.room.mobile.ui.MobileLobbyContent
 import com.quizzgame.feature.room.mobile.ui.preview.MobileLobbyPreviewProvider
 import com.quizzgame.feature.room.mobile.ui.tags.MobileLobbyTags
 import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
+import io.github.kakaocup.compose.node.builder.NodeMatcher
 import io.github.kakaocup.compose.node.element.ComposeScreen
 import io.github.kakaocup.compose.node.element.KNode
 import org.junit.Assert.assertEquals
@@ -54,12 +59,13 @@ class MobileLobbyUiTest {
     }
 
     @Test
-    fun startedScreenHasNoActionAndSystemBackCanLeave() {
+    fun startedScreenShowsTheGameTitleAndSystemBackCanLeave() {
         val state = MobileLobbyPreviewProvider().values.first { it.snapshot?.phase == RoomPhase.IN_GAME }
         val screen = MobileLobbyScreenObject(compose)
         compose.setContent { QuizzMobilePreviewScreen { MobileLobbyContent(state, {}, {}) } }
 
-        screen.exit.assertDoesNotExist()
+        screen.exit.assertIsDisplayed()
+        screen.text(requireNotNull(state.entry).title).assertIsDisplayed()
         pressBack()
         screen.confirmation(InstrumentationStrings(compose.activity).leave).assertIsDisplayed()
     }
@@ -109,15 +115,38 @@ class MobileLobbyUiTest {
         var retried = 0
         compose.setContent {
             QuizzMobilePreviewScreen {
-                MobileLobbyContent(state.value, {}) { if (it == MobileLobbyIntent.Retry) retried++ }
+                MobileLobbyContent(state.value, {}) { if (it == MobileLobbyIntent.RetryCommand) retried++ }
             }
         }
 
         screen.retry(retry).performClick()
         compose.runOnIdle { state.value = failures.last() }
+        screen.text(compose.activity.getString(RoomR.string.room_leave_unconfirmed)).assertIsDisplayed()
+        screen.text(compose.activity.getString(RoomR.string.room_started)).assertDoesNotExist()
         screen.retry(retry).performClick()
 
         compose.runOnIdle { assertEquals(2, retried) }
+    }
+
+    @Test
+    fun backCannotSendAnotherLeaveWhileTheFirstRequestIsPending() {
+        val waiting = MobileLobbyPreviewProvider().values.first { it.snapshot?.phase == RoomPhase.STARTING }
+        val pending = MobileLobbyPreviewProvider().values.first(MobileLobbyState::exiting)
+        val state = mutableStateOf(waiting)
+        val screen = MobileLobbyScreenObject(compose)
+        val sent = mutableListOf<MobileLobbyIntent>()
+        compose.setContent { QuizzMobilePreviewScreen { MobileLobbyContent(state.value, {}, sent::add) } }
+
+        screen.text(compose.activity.getString(RoomR.string.room_started)).assertDoesNotExist()
+        pressBack()
+        screen.confirmLeave(compose.activity.getString(R.string.room_leave)).performClick()
+        compose.runOnIdle { state.value = pending }
+        pressBack()
+
+        screen.text(compose.activity.getString(R.string.room_leave_pending)).assertIsDisplayed()
+        screen.text(compose.activity.getString(RoomR.string.room_started)).assertDoesNotExist()
+        screen.exit.assertDoesNotExist()
+        compose.runOnIdle { assertEquals(listOf(MobileLobbyIntent.Leave), sent) }
     }
 
     private class InstrumentationStrings(activity: ComponentActivity) {
@@ -130,6 +159,7 @@ private class MobileLobbyScreenObject(private val provider: SemanticsNodeInterac
     val ready = KNode(provider) { hasTestTag(MobileLobbyTags.READY) }
     val exit = KNode(provider) { hasTestTag(MobileLobbyTags.EXIT) }
     fun confirmation(title: String) = text(title)
+    fun confirmLeave(label: String) = KNode(provider, NodeMatcher(hasText(label) and hasAnyAncestor(isDialog())))
     fun retry(label: String) = KNode(provider) { hasContentDescription(label) }
     fun text(value: String) = KNode(provider) { hasText(value) }
 }

@@ -10,11 +10,14 @@ import com.quizzgame.core.designsystem.tv.QuizzTvMessageScreen
 import com.quizzgame.core.navigation.chrome.NavigationChromePolicy
 import com.quizzgame.core.navigation.chrome.navigationChrome
 import com.quizzgame.core.navigation.registration.FeatureEntries
+import com.quizzgame.feature.commerce.offer.tv.navigation.TvOfferRoute
 import com.quizzgame.feature.dashboard.tv.domain.entity.DashboardTabId
 import com.quizzgame.feature.dashboard.tv.navigation.DashboardContext
 import com.quizzgame.feature.dashboard.tv.navigation.DashboardTabRoute
 import com.quizzgame.feature.dashboard.tv.ui.TvDashboardScreen
 import com.quizzgame.feature.feed.tv.ui.TvFeedScreen
+import com.quizzgame.feature.gamemode.tv.navigation.TvGameModeSelectionRoute
+import com.quizzgame.feature.library.tv.ui.TvLibraryScreen
 import com.quizzgame.feature.quizentry.tv.navigation.QuizEntryRoute
 import com.quizzgame.feature.quizentry.tv.ui.TvQuizEntryScreen
 import com.quizzgame.feature.room.tv.navigation.TvLobbyRoute
@@ -26,25 +29,9 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
     val latest = rememberUpdatedState(navigation)
     val graphs = remember {
         setOf(
-            FeatureEntries<DashboardContext> { scope, current ->
+            FeatureEntries { scope, current ->
                 scope.entry<DashboardTabRoute> { route ->
-                    val pending = latest.value.authReturn
-                    val quiz = pending?.target as? AuthReturnTarget.QuizEntry
-                    LaunchedEffect(pending?.id) {
-                        if (quiz != null) {
-                            val requestId = pending.id.toString().takeIf { quiz.playAfterSignIn }
-                            if (current.value.openInFeed(QuizEntryRoute(quiz.entryId, requestId))) {
-                                latest.value.acknowledgeReturn(pending.id)
-                            }
-                        }
-                    }
-                    val settingsRequested = latest.value.openSettings
-                    LaunchedEffect(settingsRequested) {
-                        if (settingsRequested) {
-                            current.value.openSettings()
-                            latest.value.settingsHandled()
-                        }
-                    }
+                    RestoreDashboardNavigation(latest.value, current.value)
                     when (route.id) {
                         DashboardTabId.FEED -> {
                             TvFeedScreen(
@@ -53,7 +40,13 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                                 onSignIn = { latest.value.onSignIn() },
                             )
                         }
-                        DashboardTabId.LIBRARY, DashboardTabId.SETTINGS -> {
+                        DashboardTabId.LIBRARY -> TvLibraryScreen(
+                            { latest.value.onAuthFor(AuthReturnTarget.Library) },
+                            { current.value.open(QuizEntryRoute(it)) },
+                            requestFocus = current.value.requestFocus,
+                            onCatalog = { current.value.openFeed() },
+                        )
+                        DashboardTabId.SETTINGS -> {
                             QuizzTvMessageScreen(
                                 stringResource(R.string.catalog_section_title),
                                 stringResource(R.string.catalog_section_placeholder),
@@ -65,14 +58,18 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                     TvQuizEntryScreen(
                         route.entryId,
                         current.value.back,
-                        onSignIn = { playAfterSignIn ->
-                            latest.value.onAuthFor(AuthReturnTarget.QuizEntry(route.entryId, playAfterSignIn))
+                        onSignIn = {
+                            latest.value.onAuthFor(
+                                AuthReturnTarget.QuizEntry(
+                                    route.entryId,
+                                    fromLibrary = current.value.activeTab == DashboardTabId.LIBRARY,
+                                ),
+                            )
                         },
-                        authenticated = latest.value.authenticated,
-                        playRequestId = route.playRequestId,
-                        onLobby = { current.value.open(TvLobbyRoute(it)) },
+                        onModes = { current.value.open(TvGameModeSelectionRoute(route.entryId)) },
                     )
                 }
+                scope.tvCommerceEntries(current, latest)
                 scope.entry<TvLobbyRoute>(metadata = navigationChrome(NavigationChromePolicy.HIDDEN)) { route ->
                     TvLobbyScreen(route.roomId, current.value.back)
                 }
@@ -80,4 +77,40 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
         )
     }
     TvDashboardScreen(navigation.onProfile, graphs, onSignIn = { latest.value.onSignIn() })
+}
+
+private fun DashboardContext.deliverReturn(target: AuthReturnTarget?): Boolean = when (target) {
+    AuthReturnTarget.Library -> openLibrary()
+    is AuthReturnTarget.QuizEntry -> openCatalogEntry(target.entryId, target.fromLibrary)
+    is AuthReturnTarget.Commerce -> {
+        if (!openCatalogEntry(target.entryId, target.fromLibrary)) {
+            false
+        } else {
+            open(TvGameModeSelectionRoute(target.entryId, target.modeId))
+            if (target.stage == AuthReturnTarget.CommerceStage.OFFER) {
+                open(TvOfferRoute(target.entryId, target.modeId, target.quizTitle, target.modeTitles))
+            }
+            true
+        }
+    }
+    else -> false
+}
+
+private fun DashboardContext.openCatalogEntry(entryId: String, fromLibrary: Boolean): Boolean {
+    val route = QuizEntryRoute(entryId)
+    return if (fromLibrary && openLibrary()) open(route) else openInFeed(route)
+}
+
+@Composable
+private fun RestoreDashboardNavigation(navigation: TvNavigationContext, dashboard: DashboardContext) {
+    val pending = navigation.authReturn
+    LaunchedEffect(pending?.id) {
+        if (pending != null && dashboard.deliverReturn(pending.target)) navigation.acknowledgeReturn(pending.id)
+    }
+    LaunchedEffect(navigation.openSettings) {
+        if (navigation.openSettings) {
+            dashboard.openSettings()
+            navigation.settingsHandled()
+        }
+    }
 }

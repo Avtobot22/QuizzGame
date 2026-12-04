@@ -3,6 +3,7 @@ package com.quizzgame.feature.room.tv.ui.preview
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.quizzgame.core.error.failure.AppFailure
 import com.quizzgame.core.error.failure.ConnectivityKind
+import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.feature.room.tv.presentation.TvLobbyIntent
 import com.quizzgame.feature.room.tv.presentation.TvLobbyState
 import com.quizzgame.shared.room.domain.entity.result.RoomFailure
@@ -30,7 +31,7 @@ internal class TvLobbyPreviewProvider : PreviewParameterProvider<TvLobbyState> {
     private val lev = RoomParticipant(ParticipantId(UUID(0, 3)), "Лев", false, RoomConnection.RECONNECTING)
     private val room = RoomSnapshot(
         roomId,
-        RoomEntry(UUID(0, 4), "Обо всём на свете"),
+        RoomEntry(UUID(0, 4), "Кино на большом экране"),
         RoomPhase.LOBBY,
         3,
         RoomCapacity(2, 16),
@@ -40,26 +41,40 @@ internal class TvLobbyPreviewProvider : PreviewParameterProvider<TvLobbyState> {
         expiry,
         RoomInvite("031482", "https://join.example.test/r/031482", expiry),
     )
-    private val content = TvLobbyState(RoomStreamState.Active(room))
+    private val content = TvLobbyState(RoomStreamState.Active(room), cover = MediaSpec.Asset("quiz.cover.cinema"))
     private val kickError = RoomLobbyCommandError(
         TvLobbyIntent.Kick(lev.id),
         RoomFailure(AppFailure.Connectivity(ConnectivityKind.TIMEOUT), uncertain = true),
     )
+    private val starting = room.copy(phase = RoomPhase.STARTING)
+    private val started = RoomStreamState.Started(UUID(0, 5), starting)
+
     override val values = sequenceOf(
         TvLobbyState(),
         content,
         content.copy(stream = RoomStreamState.Active(room.copy(players = emptyList()))),
         content.copy(stream = RoomStreamState.Reconnecting(room)),
-        content.copy(stream = RoomStreamState.Active(room.copy(phase = RoomPhase.STARTING))),
+        content.copy(stream = RoomStreamState.Active(starting)),
         TvLobbyState(RoomStreamState.Ended(roomId, RoomFailureReason.CLOSED)),
         TvLobbyState(RoomStreamState.Failed(RoomFailure(AppFailure.InvalidServerData))),
         TvLobbyState(RoomStreamState.Reconnecting(last = null)),
         content.copy(
             commandError = RoomLobbyCommandError(TvLobbyIntent.Close, RoomFailure(AppFailure.InvalidServerData)),
         ),
-        TvLobbyState(RoomStreamState.Started(UUID(0, 5))),
+        content.copy(stream = started),
         content.copy(stream = RoomStreamState.Active(room.copy(phase = RoomPhase.IN_GAME))),
         content.copy(commandError = kickError),
         content.copy(stream = RoomStreamState.Reconnecting(room), commandError = kickError),
+        content.copy(stream = started.copy(connected = false)),
+        content.copy(stream = RoomStreamState.Active(starting), cover = null),
+        content.copy(stream = started, pendingCommand = TvLobbyIntent.Close),
+        content.copy(
+            stream = started,
+            commandError = RoomLobbyCommandError(TvLobbyIntent.Close, kickError.failure),
+        ),
+        content.copy(
+            stream = RoomStreamState.Failed(RoomFailure(AppFailure.Connectivity(ConnectivityKind.TIMEOUT))),
+            lastEntry = room.entry,
+        ),
     )
 }

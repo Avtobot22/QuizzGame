@@ -20,7 +20,11 @@ import com.quizzgame.core.navigation.routes.common.SignInRoute
 import com.quizzgame.core.network.auth.CredentialUnavailableKind
 import com.quizzgame.core.session.lifecycle.SessionState
 import com.quizzgame.feature.account.mobile.navigation.ProfileRoute
+import com.quizzgame.feature.commerce.offer.mobile.navigation.MobileOfferRoute
+import com.quizzgame.feature.commerce.paymentstatus.mobile.navigation.MobilePaymentStatusRoute
+import com.quizzgame.feature.dashboard.mobile.navigation.LibraryRoute
 import com.quizzgame.feature.feed.mobile.navigation.ExploreRoute
+import com.quizzgame.feature.gamemode.mobile.navigation.MobileGameModeSelectionRoute
 import com.quizzgame.feature.play.mobile.navigation.MobileJoinRoute
 import com.quizzgame.feature.play.mobile.navigation.PlayRoute
 import com.quizzgame.feature.quizentry.mobile.navigation.MobileQuizEntryRoute
@@ -66,7 +70,9 @@ internal fun MobileRootGraph(
 }
 
 private fun mobileAccess(destination: NavKey, policies: Set<NavigationPolicy>): DestinationAccess = when (destination) {
-    is MobileQuizEntryRoute, is MobileLobbyRoute, is MobileJoinRoute -> DestinationAccess.PUBLIC
+    is MobileQuizEntryRoute, is MobileLobbyRoute, is MobileJoinRoute,
+    is MobileGameModeSelectionRoute, is MobileOfferRoute, is MobilePaymentStatusRoute,
+    -> DestinationAccess.PUBLIC
     else -> if (MobileTopLevelItems.any { it.route == destination }) {
         DestinationAccess.PUBLIC
     } else {
@@ -95,9 +101,14 @@ private fun mobileNavigationContext(
         onCancelAuth = { if (!coordinator.cancelAuthentication()) finish() },
         authRecovery = (environment.session() as? SessionState.Blocked)?.kind ==
             CredentialUnavailableKind.REFRESH_UNCERTAIN,
-        onAuthFor = { isCurrentGraph() && coordinator.requireSignIn(it) },
+        onAuthFor = { target ->
+            val fromLibrary = coordinator.navigator.state.snapshot.active == LibraryRoute
+            isCurrentGraph() && coordinator.requireSignIn(target.withCatalogOrigin(fromLibrary))
+        },
         onOpenEntry = { navigate(MobileQuizEntryRoute(it)) },
         onLobby = { navigate(MobileLobbyRoute(it)) },
+        onNavigate = ::navigate,
+        authenticated = environment.session() is SessionState.Authenticated,
         onPlay = {
             if (isCurrentGraph()) {
                 coordinator.navigator.switchTopLevel(PlayRoute)
@@ -106,20 +117,38 @@ private fun mobileNavigationContext(
                 false
             }
         },
+        onCatalog = {
+            if (isCurrentGraph()) coordinator.navigator.switchTopLevel(ExploreRoute)
+        },
         onBack = { coordinator.back() },
     )
+}
+
+private fun AuthReturnTarget.withCatalogOrigin(fromLibrary: Boolean): AuthReturnTarget = when (this) {
+    is AuthReturnTarget.Commerce -> copy(fromLibrary = fromLibrary)
+    is AuthReturnTarget.QuizEntry -> copy(fromLibrary = fromLibrary)
+    else -> this
 }
 
 private fun AppNavigator.deliverAuthReturn(pending: PendingAuthReturn) {
     when (val target = pending.target) {
         AuthReturnTarget.Home -> switchTopLevel(PlayRoute)
         AuthReturnTarget.Profile -> switchTopLevel(ProfileRoute)
+        AuthReturnTarget.Library -> switchTopLevel(LibraryRoute)
+        is AuthReturnTarget.Commerce -> {
+            switchTopLevel(if (target.fromLibrary) LibraryRoute else ExploreRoute)
+            navigate(MobileQuizEntryRoute(target.entryId))
+            navigate(MobileGameModeSelectionRoute(target.entryId, target.modeId))
+            if (target.stage == AuthReturnTarget.CommerceStage.OFFER) {
+                navigate(MobileOfferRoute(target.entryId, target.modeId, target.quizTitle, target.modeTitles))
+            }
+        }
         is AuthReturnTarget.JoinRoomDraft -> {
             switchTopLevel(PlayRoute)
             navigate(MobileJoinRoute(target.code, target.nickname))
         }
         is AuthReturnTarget.QuizEntry -> {
-            switchTopLevel(ExploreRoute)
+            switchTopLevel(if (target.fromLibrary) LibraryRoute else ExploreRoute)
             navigate(MobileQuizEntryRoute(target.entryId))
         }
     }

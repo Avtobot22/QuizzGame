@@ -10,14 +10,19 @@
         "title": "Вечерняя викторина",
         "image": {
           "kind": "asset",
-          "name": "quiz.cover"
+          "name": "quiz.cover.cinema"
         },
         "user": {
           "bookmarked": false,
           "progress": 0.0,
           "passingStatus": "notStarted"
         },
-        "subtitle": "Играйте на ТВ с друзьями"
+        "subtitle": "Играйте на ТВ с друзьями",
+        "commerce": {
+          "status": "free",
+          "offerKinds": [],
+          "asOf": "2026-11-28T09:00:00Z"
+        }
       }
     },
     {
@@ -33,12 +38,17 @@
           "title": "Космос",
           "image": {
             "kind": "asset",
-            "name": "quiz.cover"
+            "name": "quiz.cover.space"
           },
           "user": {
             "bookmarked": false,
             "progress": 0.0,
             "passingStatus": "notStarted"
+          },
+          "commerce": {
+            "status": "free",
+            "offerKinds": [],
+            "asOf": "2026-11-28T09:00:00Z"
           }
         }
       ],

@@ -8,6 +8,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.debug.network.mocks.ProfileMockScenario
 import com.quizzgame.feature.account.tv.ui.tags.TvProfileTags
 import com.quizzgame.feature.auth.tv.ui.tags.TvSignInTags
@@ -16,6 +19,8 @@ import com.quizzgame.feature.dashboard.tv.domain.entity.DashboardTabId
 import com.quizzgame.feature.dashboard.tv.ui.tags.TvDashboardTags
 import com.quizzgame.feature.feed.tv.ui.tags.TvFeedTags
 import com.quizzgame.feature.quizentry.tv.ui.tags.TvQuizEntryTags
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -28,6 +33,15 @@ class DashboardNavigationTest {
     @Test
     fun selectingFeedOpensEntryAndBackRestoresCardThenTabFocus() {
         openDashboard()
+        awaitVisible(TvFeedTags.FEATURED)
+        val hero = compose.onNodeWithTag(TvFeedTags.FEATURED).fetchSemanticsNode().boundsInRoot
+        val feed = compose.onNodeWithTag(TvFeedTags.CONTENT).fetchSemanticsNode().boundsInRoot
+        val bar = compose.onNodeWithTag(TvDashboardTags.NAVIGATION).fetchSemanticsNode().boundsInRoot
+        val inset = with(compose.density) { QuizzTvLayout.screenInset.dp.toPx() }
+        assertEquals(inset, hero.left - feed.left, 1f)
+        assertEquals(inset, feed.right - hero.right, 1f)
+        assertTrue(hero.top >= bar.bottom)
+        captureScreen(null, "tv-dashboard-catalog.png")
         screen.settingsTab.assertIsNotEnabled()
         TvRemote.press(KeyEvent.KEYCODE_DPAD_CENTER)
         compose.awaitFocused(TvFeedTags.card(CatalogScreen.FIRST_CARD_ID))
@@ -170,10 +184,11 @@ class DashboardNavigationTest {
         ProfileMockScenario.reset()
     }
 
-    private fun captureScreen(tag: String, filename: String) {
+    private fun captureScreen(tag: String?, filename: String) {
         val directory = checkNotNull(compose.activity.getExternalFilesDir("visual-previews"))
         File(directory, filename).outputStream().use { output ->
-            val bitmap = compose.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
+            val node = if (tag == null) compose.onRoot() else compose.onNodeWithTag(tag)
+            val bitmap = node.captureToImage().asAndroidBitmap()
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
         }
     }

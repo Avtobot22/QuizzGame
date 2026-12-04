@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.core.error.uiMobile)
     implementation(projects.core.designsystem.mobile)
     implementation(projects.shared.catalog)
+    implementation(projects.shared.commerce)
     api(projects.core.navigation)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -5,24 +5,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,11 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
 import com.quizzgame.core.ui.QuizzIconLabel
+import com.quizzgame.core.ui.QuizzProfileAvatar
 import com.quizzgame.feature.play.mobile.R
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayIntent
+import com.quizzgame.feature.play.mobile.presentation.MobilePlayJoinIdentity
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayState
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayValidation
 import com.quizzgame.feature.play.mobile.ui.tags.MobilePlayTags
@@ -51,27 +55,25 @@ internal fun MobilePlayConnection(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Card(
-        modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.activeRoom != null) {
-                QuizzButton(
-                    { onIntent(MobilePlayIntent.Resume) },
-                    Modifier.fillMaxWidth().testTag(MobilePlayTags.RESUME),
-                ) {
-                    Text(stringResource(RoomR.string.room_resume))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (state.activeRoom != null) {
+            QuizzButton(
+                { onIntent(MobilePlayIntent.Resume) },
+                Modifier.fillMaxWidth().testTag(MobilePlayTags.RESUME),
+            ) { Text(stringResource(RoomR.string.room_resume)) }
+        } else {
+            val keyboard = LocalSoftwareKeyboardController.current
+            val canConnect = !state.joining && state.retryAfter == 0L && !state.checkingIdentity
+            val submit = {
+                if (canConnect) {
+                    keyboard?.hide()
+                    onPlay()
                 }
-            } else {
-                MobilePlayFields(state, onIntent)
-                MobilePlayFeedback(state)
-                val canConnect = !state.joining && state.retryAfter == 0L && !state.checkingIdentity
-                MobilePlaySubmit(onPlay, canConnect, state.joining)
-                MobilePlayQrOption(onScan, enabled = !state.joining)
             }
+            MobilePlayFields(state, onIntent, submit)
+            MobilePlayFeedback(state)
+            MobilePlaySubmit(submit, canConnect, state.joining)
+            MobilePlayQrOption(onScan, enabled = !state.joining)
         }
     }
 }
@@ -87,20 +89,19 @@ private fun MobilePlaySubmit(onPlay: () -> Unit, enabled: Boolean, joining: Bool
             )
             Spacer(Modifier.size(8.dp))
         }
-        Text(stringResource(UiR.string.quizz_action_play))
-    }
-    if (joining) {
         Text(
-            stringResource(R.string.play_joining),
+            stringResource(if (joining) R.string.play_joining else R.string.play_join),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
 
 @Composable
-private fun MobilePlayFields(state: MobilePlayState, onIntent: (MobilePlayIntent) -> Unit) {
+private fun MobilePlayFields(
+    state: MobilePlayState,
+    onIntent: (MobilePlayIntent) -> Unit,
+    onSubmit: () -> Unit,
+) {
     val focus = LocalFocusManager.current
     val codeError = state.validation == MobilePlayValidation.CODE
     OutlinedTextField(
@@ -113,8 +114,14 @@ private fun MobilePlayFields(state: MobilePlayState, onIntent: (MobilePlayIntent
             keyboardType = KeyboardType.Number,
             imeAction = if (state.showNickname) ImeAction.Next else ImeAction.Done,
         ),
-        keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
-        textStyle = MaterialTheme.typography.titleLarge,
+        keyboardActions = KeyboardActions(
+            onNext = { focus.moveFocus(FocusDirection.Down) },
+            onDone = { onSubmit() },
+        ),
+        textStyle = MaterialTheme.typography.headlineSmall.copy(
+            fontFeatureSettings = "tnum",
+            letterSpacing = 2.sp,
+        ),
         shape = MaterialTheme.shapes.medium,
         enabled = !state.joining,
         isError = codeError,
@@ -127,7 +134,7 @@ private fun MobilePlayFields(state: MobilePlayState, onIntent: (MobilePlayIntent
     val profileName = state.profileName
     when {
         profileName != null -> MobilePlayProfileName(profileName)
-        state.showNickname -> NicknameField(state, onIntent)
+        state.showNickname -> NicknameField(state, onIntent, onSubmit)
         else -> Text(
             stringResource(R.string.play_loading_profile),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -137,7 +144,11 @@ private fun MobilePlayFields(state: MobilePlayState, onIntent: (MobilePlayIntent
 }
 
 @Composable
-private fun NicknameField(state: MobilePlayState, onIntent: (MobilePlayIntent) -> Unit) {
+private fun NicknameField(
+    state: MobilePlayState,
+    onIntent: (MobilePlayIntent) -> Unit,
+    onSubmit: () -> Unit,
+) {
     val error = when {
         state.validation == MobilePlayValidation.NICKNAME -> R.string.play_invalid_nickname
         state.failure?.reason == RoomFailureReason.NAME_TAKEN -> R.string.play_nickname_taken
@@ -152,28 +163,44 @@ private fun NicknameField(state: MobilePlayState, onIntent: (MobilePlayIntent) -
         shape = MaterialTheme.shapes.medium,
         enabled = !state.joining,
         isError = error != null,
+        trailingIcon = if (state.identity == MobilePlayJoinIdentity.Guest) {
+            { NicknameSuggestion(onIntent, enabled = !state.joining) }
+        } else {
+            null
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onSubmit() }),
         supportingText = error?.let { label -> { MobilePlayValidationText(stringResource(label)) } },
     )
 }
 
 @Composable
+private fun NicknameSuggestion(onIntent: (MobilePlayIntent) -> Unit, enabled: Boolean) {
+    IconButton({ onIntent(MobilePlayIntent.SuggestNickname) }, enabled = enabled) {
+        Icon(painterResource(UiR.drawable.ic_quizz_refresh), stringResource(R.string.play_suggest_nickname))
+    }
+}
+
+@Composable
 private fun MobilePlayProfileName(name: String) {
     val colors = MaterialTheme.colorScheme
-    Surface(
+    Row(
         Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.secondaryContainer,
-        contentColor = colors.onSecondaryContainer,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            QuizzIconLabel(UiR.drawable.ic_quizz_profile, tint = LocalContentColor.current) {
-                Text(
-                    stringResource(R.string.play_signed_in_as, name),
-                    modifier = Modifier.testTag(MobilePlayTags.PROFILE_NAME),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+        QuizzProfileAvatar(
+            name,
+            colors.secondaryContainer,
+            colors.onSecondaryContainer,
+            MaterialTheme.typography.titleSmall,
+            Modifier.size(40.dp),
+        )
+        Text(
+            stringResource(R.string.play_signed_in_as, name),
+            Modifier.weight(1f).testTag(MobilePlayTags.PROFILE_NAME),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -189,6 +216,19 @@ internal fun MobilePlayValidationText(message: String) {
 
 @Composable
 private fun MobilePlayQrOption(onScan: () -> Unit, enabled: Boolean) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HorizontalDivider(Modifier.weight(1f))
+        Text(
+            stringResource(R.string.play_or),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        HorizontalDivider(Modifier.weight(1f))
+    }
     QuizzButton(
         onScan,
         Modifier.fillMaxWidth().testTag(MobilePlayTags.SCAN),

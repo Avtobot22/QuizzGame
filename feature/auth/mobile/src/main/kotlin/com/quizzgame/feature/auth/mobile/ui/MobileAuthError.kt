@@ -1,12 +1,10 @@
 package com.quizzgame.feature.auth.mobile.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,24 +15,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
+import com.quizzgame.core.designsystem.mobile.QuizzNoticeBanner
 import com.quizzgame.core.designsystem.mobile.QuizzStatusContent
 import com.quizzgame.core.error.operation.ErrorOperationContext
 import com.quizzgame.core.error.operation.OperationKind
 import com.quizzgame.core.error.operation.RetrySafety
 import com.quizzgame.core.error.policy.DefaultErrorDecisionPolicy
 import com.quizzgame.core.error.ui.common.presentation.errorUiModel
-import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusIcon
-import com.quizzgame.core.ui.tokens.QuizzIdentityDimensions
 import com.quizzgame.feature.auth.mobile.R
 import com.quizzgame.feature.auth.mobile.ui.tags.MobileSignInTags
 import com.quizzgame.shared.auth.domain.entity.AuthFailure
@@ -94,20 +89,13 @@ private fun StatusActions(onRetry: () -> Unit, onBack: () -> Unit) {
 @Composable
 internal fun MobileAuthError(failure: AuthFailure?) {
     if (failure == null) return
-    val colors = MaterialTheme.colorScheme
     val icon = if (failure is AuthFailure.General) generalErrorModel(failure).icon else QuizzStatusIcon.AUTH
-    QuizzIconLabel(
-        icon.resource,
-        Modifier.fillMaxWidth()
-            .background(colors.errorContainer.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .testTag(MobileSignInTags.ERROR)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        iconSize = QuizzIdentityDimensions.actionIcon.dp,
-        tint = colors.onErrorContainer,
-        alignment = Alignment.Start,
+    QuizzNoticeBanner(
+        modifier = Modifier.testTag(MobileSignInTags.ERROR),
+        tone = QuizzNoticeTone.ERROR,
+        icon = icon,
     ) {
-        Text(authFailureText(failure), style = MaterialTheme.typography.bodyMedium, color = colors.onErrorContainer)
+        Text(authFailureText(failure), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

@@ -21,6 +21,7 @@ import com.quizzgame.feature.feed.mobile.ui.card.MobileQuizCard
 import com.quizzgame.feature.feed.mobile.ui.preview.MobileFeedPreviewFixtures
 import com.quizzgame.feature.feed.mobile.ui.status.MobileRailSkeleton
 import com.quizzgame.feature.feed.mobile.ui.tags.MobileFeedTags
+import com.quizzgame.shared.catalog.domain.entity.PassingStatus
 import com.quizzgame.shared.catalog.domain.entity.QuizCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,25 +58,47 @@ class MobileFeedCardLayoutTest {
         heights.forEach { assertEquals(heights.first(), it, 1f) }
         assertEquals(heights.first(), screen.bounds(SKELETON).height, 1f)
         val first = cards.first()
-        assertLabelBetweenArtworkAndTitle(screen, first, checkNotNull(first.badge).text)
+        assertBadgeWithinArtwork(screen, first, checkNotNull(first.badge).text)
     }
 
     @Test
-    fun heroPlacesBothLabelsBetweenArtworkAndTitle() {
+    fun heroShowsTheGameBadgeOnItsArtwork() {
         val card = MobileFeedPreviewFixtures.rail.cards.first()
         compose.setContent {
             QuizzMobileTheme { MobileFeedHero(card, {}, Modifier.widthIn(max = 340.dp)) }
         }
         val screen = MobileFeedScreen(compose)
-        assertLabelBetweenArtworkAndTitle(screen, card, checkNotNull(card.badge).text)
-        assertLabelBetweenArtworkAndTitle(screen, card, compose.activity.getString(R.string.feed_tv_label))
+        assertBadgeWithinArtwork(screen, card, checkNotNull(card.badge).text)
     }
 
-    private fun assertLabelBetweenArtworkAndTitle(screen: MobileFeedScreen, card: QuizCard, label: String) {
+    @Test
+    fun absentDescriptionLeavesArtworkVisibleAndTheTitleAtTheBottom() {
+        val fixture = MobileFeedPreviewFixtures.rail.cards.first()
+        val withDescription = fixture.copy(user = fixture.user.copy(status = PassingStatus.NOT_STARTED))
+        val withoutDescription = withDescription.copy(id = "no-description", subtitle = "  ")
+        compose.setContent {
+            QuizzMobileTheme {
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    listOf(withDescription, withoutDescription).forEach { card ->
+                        MobileQuizCard(card, {}, Modifier.width(QuizzMobileLayout.railCardWidth))
+                    }
+                }
+            }
+        }
+        val screen = MobileFeedScreen(compose)
+        val artwork = screen.bounds(MobileFeedTags.artwork(withoutDescription.id))
+        val titleWith = screen.cardTextBounds(withDescription.id, withDescription.title)
+        val titleWithout = screen.cardTextBounds(withoutDescription.id, withoutDescription.title)
+        assertTrue(titleWith.bottom < titleWithout.bottom)
+        val expectedPadding = with(compose.density) { 10.dp.toPx() }
+        assertEquals(expectedPadding, artwork.bottom - titleWithout.bottom, 2f)
+    }
+
+    private fun assertBadgeWithinArtwork(screen: MobileFeedScreen, card: QuizCard, label: String) {
         val artwork = screen.bounds(MobileFeedTags.artwork(card.id))
         val badge = screen.cardTextBounds(card.id, label)
         val title = screen.cardTextBounds(card.id, card.title)
-        assertTrue(artwork.bottom <= badge.top)
+        assertTrue(artwork.top <= badge.top && badge.bottom <= artwork.bottom)
         assertTrue(badge.bottom <= title.top)
     }
     companion object { private const val SKELETON = "card-layout-skeleton" }

@@ -1,15 +1,11 @@
 package com.quizzgame.feature.room.mobile.ui
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quizzgame.core.designsystem.mobile.QuizzIconButton
 import com.quizzgame.core.designsystem.mobile.QuizzNoticeBanner
 import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyIntent
@@ -39,21 +35,23 @@ internal fun MobileLobbyNotice(notice: RoomLobbyNotice, onRetry: () -> Unit) {
 
 @Composable
 private fun RetryIcon(onRetry: () -> Unit) {
-    IconButton(onRetry) {
-        Icon(
-            painterResource(QuizzStatusIcon.SYNC.resource),
-            contentDescription = stringResource(R.string.room_retry),
-            modifier = Modifier.size(22.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-    }
+    QuizzIconButton(
+        QuizzStatusIcon.SYNC.resource,
+        stringResource(R.string.room_retry),
+        onRetry,
+        iconSize = 22.dp,
+        tint = MaterialTheme.colorScheme.primary,
+    )
 }
 
 internal fun MobileLobbyState.notice(): RoomLobbyNotice? {
     val error = commandError ?: return reconnectingNotice(stream)
     val (title, icon) = when (error.command) {
         is MobileLobbyIntent.SetReady -> R.string.room_ready_failed to QuizzStatusIcon.CHECK
-        MobileLobbyIntent.Leave        -> R.string.room_leave_failed to QuizzStatusIcon.EXIT
+        MobileLobbyIntent.Leave -> {
+            val label = if (error.failure.uncertain) R.string.room_leave_unconfirmed else R.string.room_leave_failed
+            label to QuizzStatusIcon.EXIT
+        }
     }
     return commandFailureNotice(stream, error.failure, title, icon, live || error.command == MobileLobbyIntent.Leave)
 }

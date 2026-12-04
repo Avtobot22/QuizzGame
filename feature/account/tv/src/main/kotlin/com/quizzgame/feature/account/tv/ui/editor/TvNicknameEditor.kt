@@ -83,7 +83,9 @@ internal fun TvNicknameEditor(
 private fun TvNicknameForm(state: NicknameEditorState, onIntent: (ProfileIntent) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val keyboard = LocalSoftwareKeyboardController.current
-    val canSave = !state.saving && state.value.isNotBlank() && state.issue != NicknameEditorState.Issue.ACCOUNT_CHANGED
+    val initialFocus = remember { FocusRequester() }
+    val focusSave = remember { FocusRequester() }
+    val canSave = state.canSave
     val save = {
         keyboard?.hide()
         onIntent(ProfileIntent.SaveNickname)
@@ -98,7 +100,11 @@ private fun TvNicknameForm(state: NicknameEditorState, onIntent: (ProfileIntent)
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
         )
-        TvNicknameInput(state, { onIntent(ProfileIntent.ChangeNickname(it)) }) { if (canSave) save() }
+        TvNicknameInput(
+            state,
+            Modifier.focusRequester(initialFocus),
+            { onIntent(ProfileIntent.ChangeNickname(it)) },
+        ) { if (canSave) save() }
         val issue = when (state.issue) {
             NicknameEditorState.Issue.INVALID_NAME -> R.string.profile_nickname_invalid
             NicknameEditorState.Issue.ACCOUNT_CHANGED -> R.string.profile_nickname_account_changed
@@ -107,21 +113,27 @@ private fun TvNicknameForm(state: NicknameEditorState, onIntent: (ProfileIntent)
         }
         Text(
             if (issue == null) {
-                stringResource(R.string.profile_nickname_hint, PlayerNickname.MAX_LENGTH)
+                stringResource(R.string.profile_nickname_hint, state.characterCount, PlayerNickname.MAX_LENGTH)
             } else {
-                stringResource(issue)
+                if (issue == R.string.profile_nickname_invalid) {
+                    stringResource(issue, PlayerNickname.MAX_LENGTH)
+                } else {
+                    stringResource(issue)
+                }
             },
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.labelMedium,
             color = if (issue == null) colors.onSurfaceVariant else colors.error,
         )
-        TvNicknameActions(state, canSave, save, onIntent)
+        TvNicknameActions(state, canSave, save, onIntent, Modifier.focusRequester(focusSave))
     }
+    LaunchedEffect(Unit) { (if (canSave) focusSave else initialFocus).requestFocus() }
 }
 
 @Composable
 private fun TvNicknameInput(
     state: NicknameEditorState,
+    modifier: Modifier,
     onChange: (String) -> Unit,
     onDone: () -> Unit,
 ) {
@@ -142,7 +154,7 @@ private fun TvNicknameInput(
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
             .testTag(TvProfileTags.NICKNAME_FIELD)
             .onFocusChanged { focused = it.isFocused }
             .border(if (focused) 2.dp else 1.dp, outline, MaterialTheme.shapes.medium)
@@ -157,15 +169,15 @@ private fun TvNicknameActions(
     canSave: Boolean,
     onSave: () -> Unit,
     onIntent: (ProfileIntent) -> Unit,
+    saveModifier: Modifier,
 ) {
-    val initialFocus = remember { FocusRequester() }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         QuizzTvButton(
             onSave,
-            Modifier.focusRequester(initialFocus).testTag(TvProfileTags.SAVE_NICKNAME),
+            saveModifier.testTag(TvProfileTags.SAVE_NICKNAME),
             enabled = canSave,
         ) {
             val label = if (state.saving) R.string.profile_nickname_saving else R.string.profile_nickname_save
@@ -182,5 +194,4 @@ private fun TvNicknameActions(
             enabled = !state.saving,
         ) { QuizzTvActionLabel(stringResource(R.string.profile_nickname_cancel)) }
     }
-    LaunchedEffect(Unit) { if (canSave) initialFocus.requestFocus() }
 }

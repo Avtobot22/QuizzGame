@@ -17,4 +17,5 @@
     <string name="entry_bookmarked">В избранном</string>
     <string name="entry_in_progress">В процессе</string>
     <string name="entry_completed">Игра пройдена</string>
+    <string name="entry_join_room">Присоединиться к игре</string>
 </resources>

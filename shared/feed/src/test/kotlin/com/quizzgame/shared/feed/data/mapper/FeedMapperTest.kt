@@ -1,6 +1,7 @@
 package com.quizzgame.shared.feed.data.mapper
 
 import com.quizzgame.core.network.config.createNetworkJson
+import com.quizzgame.shared.catalog.domain.entity.CommerceStatus
 import com.quizzgame.shared.feed.data.dto.FeedDto
 import com.quizzgame.shared.feed.domain.entity.section.QuizRail
 import kotlinx.serialization.SerializationException
@@ -18,6 +19,17 @@ class FeedMapperTest {
         val card = decode(fixture()).sections.filterIsInstance<QuizRail>().single().cards.single()
         assertNotEquals(card.id, card.entryId)
         assertEquals("58e2b5b5-05e6-43f5-1580-8e88ec7130fd", card.entryId)
+    }
+
+    @Test
+    fun cardDecodesCommerceAndSurvivesAnInvalidProjection() {
+        val locked = """{"status":"locked","offerKinds":["rent"],"asOf":"2026-11-28T09:00:00Z"}"""
+        val samples = listOf(locked to CommerceStatus.LOCKED, "[]" to CommerceStatus.UNKNOWN)
+        samples.forEach { (commerce, expectedStatus) ->
+            val input = fixture().replace("\"kind\": \"quiz\"", """"kind": "quiz", "commerce": $commerce""")
+            val card = decode(input).sections.filterIsInstance<QuizRail>().single().cards.single()
+            assertEquals(expectedStatus, card.commerce.status)
+        }
     }
 
     @Test

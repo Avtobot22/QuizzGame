@@ -17,6 +17,7 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvActionLabel
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
+import com.quizzgame.core.designsystem.tv.QuizzTvNoticeAction
 import com.quizzgame.core.designsystem.tv.QuizzTvStatusCopy
 import com.quizzgame.core.error.presentation.ErrorActionKind
 import com.quizzgame.core.error.ui.common.presentation.ErrorUiModel
@@ -57,6 +58,7 @@ internal fun ErrorActions(
     enabled: Boolean,
     onAction: (ErrorActionKind) -> Unit,
     firstAction: FocusRequester? = null,
+    local: Boolean = false,
 ) {
     if (model.actions.isEmpty()) return
     FlowRow(
@@ -65,19 +67,30 @@ internal fun ErrorActions(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         model.actions.forEachIndexed { index, action ->
-            QuizzTvButton(
-                onClick = { onAction(action.kind) },
-                enabled = enabled,
-                style = when (action.kind) {
+            val modifier = if (index == 0 && firstAction != null) Modifier.focusRequester(firstAction) else Modifier
+            if (local) {
+                QuizzTvNoticeAction(
+                    action.label,
+                    { onAction(action.kind) },
+                    modifier,
+                    icon = QuizzStatusIcon.SYNC.takeIf { action.kind in RetryActions },
+                    enabled = enabled,
+                )
+            } else {
+                val style = when (action.kind) {
                     ErrorActionKind.RETRY, ErrorActionKind.CONFIRM_RETRY,
                     ErrorActionKind.SIGN_IN, ErrorActionKind.OPEN_SETTINGS,
                     -> QuizzTvButtonStyle.PRIMARY
                     ErrorActionKind.GO_BACK, ErrorActionKind.DISMISS,
                     ErrorActionKind.EXIT,
                     -> QuizzTvButtonStyle.SECONDARY
-                },
-                modifier = if (index == 0 && firstAction != null) Modifier.focusRequester(firstAction) else Modifier,
-            ) { QuizzTvActionLabel(action.label) }
+                }
+                QuizzTvButton({ onAction(action.kind) }, modifier, enabled, style) {
+                    QuizzTvActionLabel(action.label)
+                }
+            }
         }
     }
 }
+
+private val RetryActions = setOf(ErrorActionKind.RETRY, ErrorActionKind.CONFIRM_RETRY)

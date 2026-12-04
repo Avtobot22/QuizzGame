@@ -13,6 +13,9 @@ check(roomJoinHost.matches(Regex("[a-z0-9-]+([.][a-z0-9-]+)+")))
 android {
     namespace = "com.quizzgame.mobile"
     buildTypes.named("debug") {
+        val paymentOutcome = providers.gradleProperty("quizz.commerce.mockOutcome").orElse("PURCHASED").get()
+        check(paymentOutcome in setOf("PURCHASED", "PENDING", "CANCELLED"))
+        buildConfigField("String", "MOCK_PAYMENT_OUTCOME", "\"$paymentOutcome\"")
         val port = providers.gradleProperty("quizz.rooms.debugPort").orElse("0").get().toInt()
         check(port in 0..65535)
         buildConfigField("int", "ROOM_MOCK_PORT", port.toString())
@@ -39,6 +42,12 @@ quizzDebug {
 
 dependencies {
     implementation(projects.app.foundation)
+    implementation(projects.feature.commerce.offer.mobile)
+    implementation(projects.feature.commerce.paymentStatus.mobile)
+    implementation(projects.feature.library.mobile)
+    implementation(projects.feature.gameMode.mobile)
+    implementation(projects.shared.commerce)
+    implementation(projects.core.payment.googlePlay)
     implementation(projects.feature.room.mobile)
     implementation(projects.core.navigation)
     implementation(projects.core.featureFlags)

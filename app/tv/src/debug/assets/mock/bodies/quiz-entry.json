@@ -20,5 +20,32 @@
     "kind": "resume",
     "title": "Продолжить",
     "enabled": false
-  }
+  },
+  "commerce": {
+    "status": "free",
+    "offerKinds": [],
+    "asOf": "2026-11-28T09:00:00Z"
+  },
+  "modes": [
+    {
+      "modeId": "friends",
+      "title": "С друзьями",
+      "available": true,
+      "requiresAuthentication": false,
+      "access": {
+        "status": "free"
+      },
+      "offerKinds": []
+    },
+    {
+      "modeId": "turbo",
+      "title": "Турбо",
+      "available": false,
+      "requiresAuthentication": false,
+      "access": {
+        "status": "unavailable"
+      },
+      "offerKinds": []
+    }
+  ]
 }

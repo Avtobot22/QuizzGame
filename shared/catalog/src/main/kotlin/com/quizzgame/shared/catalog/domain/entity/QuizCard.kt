@@ -13,4 +13,5 @@ data class QuizCard(
     val subtitleColor: ColorSpec? = null,
     val badge: CatalogBadge? = null,
     val user: QuizUserState,
+    val commerce: CommerceSummary = CommerceSummary(),
 )

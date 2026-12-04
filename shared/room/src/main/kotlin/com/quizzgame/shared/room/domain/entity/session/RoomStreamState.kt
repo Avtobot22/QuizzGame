@@ -12,7 +12,11 @@ sealed interface RoomStreamState {
     data class Reconnecting(val last: RoomSnapshot?) : RoomStreamState
     data class Ended(val roomId: RoomId, val reason: RoomFailureReason) : RoomStreamState
     data class Failed(val failure: RoomFailure) : RoomStreamState
-    data class Started(val gameSessionId: UUID) : RoomStreamState
+    data class Started(
+        val gameSessionId: UUID,
+        val last: RoomSnapshot? = null,
+        val connected: Boolean = true,
+    ) : RoomStreamState
 }
 
 /** Последний снимок комнаты, доступный во время подключения. */
@@ -20,6 +24,7 @@ val RoomStreamState.visibleSnapshot: RoomSnapshot?
     get() = when (this) {
         is RoomStreamState.Active       -> snapshot
         is RoomStreamState.Reconnecting -> last
+        is RoomStreamState.Started      -> last
         else                            -> null
     }
 

@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,31 +98,25 @@ private fun MobileAuthStage(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             MobileAuthIntro(state.step, recovery, compact)
-            MobileAuthPanel(state, elapsed, onIntent, onProvider)
+            MobileAuthForm(state, elapsed, onIntent, onProvider)
         }
     }
 }
 
 @Composable
-private fun MobileAuthPanel(
+private fun MobileAuthForm(
     state: MobileSignInState,
     elapsed: Long,
     onIntent: (MobileSignInIntent) -> Unit,
     onProvider: (AuthMethod) -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.fillMaxWidth().height(4.dp)) {
-                if (state.step !is MobileSignInStep.Loading && state.busy) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
-                }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.fillMaxWidth().height(4.dp)) {
+            if (state.step !is MobileSignInStep.Loading && state.busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
             }
-            MobileAuthStepContent(state, elapsed, onIntent, onProvider)
         }
+        MobileAuthStepContent(state, elapsed, onIntent, onProvider)
     }
 }
 

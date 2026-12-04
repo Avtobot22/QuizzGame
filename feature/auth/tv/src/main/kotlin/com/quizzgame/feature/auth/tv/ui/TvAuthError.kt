@@ -1,7 +1,5 @@
 package com.quizzgame.feature.auth.tv.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,16 +7,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvActionRow
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
+import com.quizzgame.core.designsystem.tv.QuizzTvNoticeBanner
 import com.quizzgame.core.designsystem.tv.QuizzTvStatusContent
 import com.quizzgame.core.designsystem.tv.QuizzTvStatusCopy
 import com.quizzgame.core.error.operation.ErrorOperationContext
@@ -27,10 +22,8 @@ import com.quizzgame.core.error.operation.RetrySafety
 import com.quizzgame.core.error.ui.common.presentation.errorUiModel
 import com.quizzgame.core.error.ui.tv.policy.TvErrorDecisionPolicy
 import com.quizzgame.core.navigation.focus.TvEntryFocus
-import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusIcon
-import com.quizzgame.core.ui.tokens.QuizzIdentityDimensions
 import com.quizzgame.feature.auth.tv.R
 import com.quizzgame.shared.auth.domain.entity.AuthFailure
 
@@ -65,23 +58,13 @@ internal fun TvAuthMethodsStatus(failure: AuthFailure?, onBack: () -> Unit, onRe
 @Composable
 internal fun TvAuthError(failure: AuthFailure?, message: String? = null) {
     if (failure == null) return
-    val colors = MaterialTheme.colorScheme
     val icon = if (failure is AuthFailure.General) generalErrorModel(failure).icon else QuizzStatusIcon.AUTH
-    QuizzIconLabel(
-        icon.resource,
-        Modifier.widthIn(max = 520.dp)
-            .background(colors.errorContainer.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        iconSize = QuizzIdentityDimensions.actionIcon.dp,
-        tint = colors.onErrorContainer,
+    QuizzTvNoticeBanner(
+        modifier = Modifier.widthIn(max = 520.dp),
+        tone = QuizzNoticeTone.ERROR,
+        icon = icon,
     ) {
-        Text(
-            message ?: failureText(failure),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onErrorContainer,
-            textAlign = TextAlign.Center,
-        )
+        Text(message ?: failureText(failure), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

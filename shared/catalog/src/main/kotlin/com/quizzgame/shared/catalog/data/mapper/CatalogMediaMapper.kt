@@ -20,4 +20,4 @@ private val ICON_KEYS = setOf(
     "status.live",
     "status.bookmarked",
 )
-private val ASSET_KEYS = setOf("quiz.cover")
+private val ASSET_KEYS = setOf("quiz.cover", "quiz.cover.space", "quiz.cover.cinema")

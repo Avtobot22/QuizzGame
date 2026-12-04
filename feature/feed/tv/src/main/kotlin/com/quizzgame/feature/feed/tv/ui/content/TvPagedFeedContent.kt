@@ -5,16 +5,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.testTag
@@ -24,10 +16,10 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.quizzgame.core.error.operation.OperationKind
-import com.quizzgame.core.navigation.focus.TvEntryFocus
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.feed.tv.presentation.TvFeedIntent
 import com.quizzgame.feature.feed.tv.presentation.TvFeedState
+import com.quizzgame.feature.feed.tv.ui.card.featuredGame
 import com.quizzgame.feature.feed.tv.ui.paging.TvFeedRefreshAction
 import com.quizzgame.feature.feed.tv.ui.rail.TvPagedRail
 import com.quizzgame.feature.feed.tv.ui.status.TvFeedAppendingSections
@@ -43,58 +35,56 @@ internal fun TvPagedFeedContent(
     onIntent: (TvFeedIntent) -> Unit,
     items: (QuizRail) -> Flow<PagingData<QuizCard>>,
     state: TvFeedState,
-    requestFocus: Boolean,
+    focus: TvFeedFocus,
     modifier: Modifier,
     onSignIn: () -> Unit,
 ) {
-    val focus = remember { FocusRequester() }
-    val firstRailFocus = remember { FocusRequester() }
-    val listState = rememberLazyListState()
-    val firstVisibleIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
-    var focusedSection by rememberSaveable { mutableStateOf<String?>(null) }
-    var focusedCard by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
-        state = listState,
+        state = focus.list,
         modifier = modifier.fillMaxSize().testTag(TvFeedTags.CONTENT)
-            .focusRequester(focus).focusRestorer(firstRailFocus),
+            .focusRequester(focus.viewport).focusRestorer(focus.firstRail),
         contentPadding = PaddingValues(top = 8.dp, bottom = QuizzTvLayout.verticalInset.dp),
         verticalArrangement = Arrangement.spacedBy(QuizzTvLayout.sectionGap.dp),
     ) {
-        items(sections.itemCount, key = sections.itemKey { it.id }) { index ->
-            sections[index]?.let { rail ->
-                TvPagedRail(
-                    rail, items, state, firstRailFocus.takeIf { index == firstVisibleIndex },
-                    headerAction = if (index == 0) {
-                        {
-                            TvFeedRefreshAction(sections.loadState.refresh is LoadState.Loading) {
-                                onIntent(TvFeedIntent.Refresh)
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                    onOpen = {
-                        focus.saveFocusedChild()
-                        onIntent(TvFeedIntent.Open(it))
-                    },
-                    onSignIn = onSignIn,
-                    restoreCardId = if (
-                        requestFocus && focusedCard == null && index == firstVisibleIndex
-                    ) {
-                        rail.cards.firstOrNull()?.id
-                    } else {
-                        focusedCard.takeIf { focusedSection == rail.id && requestFocus }
-                    },
-                    onFocused = {
-                        focusedSection = rail.id
-                        focusedCard = it
-                    },
-                )
-            }
-        }
+        feedRails(sections, items, state, focus, onIntent, onSignIn)
         feedLoadStates(sections, onSignIn) { onIntent(TvFeedIntent.Retry) }
     }
-    TvEntryFocus(focus, requestFocus)
+}
+
+private fun LazyListScope.feedRails(
+    sections: LazyPagingItems<QuizRail>,
+    items: (QuizRail) -> Flow<PagingData<QuizCard>>,
+    state: TvFeedState,
+    focus: TvFeedFocus,
+    onIntent: (TvFeedIntent) -> Unit,
+    onSignIn: () -> Unit,
+) {
+    items(sections.itemCount, key = sections.itemKey { it.id }) { index ->
+        sections[index]?.let { rail ->
+            val leading = index == 0
+            TvPagedRail(
+                rail, items, state, focus.firstRailAt(index),
+                headerAction = if (leading) {
+                    {
+                        TvFeedRefreshAction(sections.loadState.refresh is LoadState.Loading) {
+                            onIntent(TvFeedIntent.Refresh)
+                        }
+                    }
+                } else {
+                    null
+                },
+                onOpen = { card ->
+                    focus.saveBeforeOpening(rail.id, card.id)
+                    onIntent(TvFeedIntent.Open(card.entryId))
+                },
+                onSignIn = onSignIn,
+                restoreCardId = focus.cardToRestore(rail, index),
+                restoreRevision = focus.restoreRevision,
+                onFocused = { cardId -> focus.record(rail.id, cardId) },
+                featured = if (leading) rail.cards.featuredGame() else null,
+            )
+        }
+    }
 }
 
 private fun LazyListScope.feedLoadStates(

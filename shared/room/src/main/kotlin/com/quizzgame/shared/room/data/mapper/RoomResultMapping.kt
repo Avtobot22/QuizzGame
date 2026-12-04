@@ -37,6 +37,7 @@ private const val HTTP_TIMEOUT = 408
 private const val HTTP_SERVER_ERROR = 500
 
 private val roomReasonCodes = mapOf(
+    24001 to RoomFailureReason.PAYMENT_REQUIRED,
     32001 to RoomFailureReason.HOST_AUTH_REQUIRED,
     32002 to RoomFailureReason.PARTICIPANT_AUTH_REQUIRED,
     32003 to RoomFailureReason.INVALID_TOKEN,

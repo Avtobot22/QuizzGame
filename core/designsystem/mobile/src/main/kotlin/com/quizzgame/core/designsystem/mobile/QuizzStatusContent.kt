@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.quizzgame.core.ui.QuizzConnectionIllustration
 import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.QuizzSceneIllustration
+import com.quizzgame.core.ui.status.QuizzErrorPanel
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusDimensions
 import com.quizzgame.core.ui.status.QuizzStatusIcon
@@ -87,23 +88,21 @@ fun QuizzNoticeBanner(
     icon: QuizzStatusIcon? = null,
     actions: @Composable () -> Unit = {},
     trailing: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val accent = when (tone) {
-        QuizzNoticeTone.NEUTRAL -> colors.onSurfaceVariant
-        QuizzNoticeTone.INFORMATION -> colors.primary
-        QuizzNoticeTone.ERROR -> colors.error
+    if (tone == QuizzNoticeTone.ERROR) {
+        MobileErrorPanel(modifier, icon, actions, trailing, compact, content)
+        return
     }
+    val accent = if (tone == QuizzNoticeTone.NEUTRAL) colors.onSurfaceVariant else colors.primary
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = lerp(colors.surfaceContainerLow, accent, 0.045f),
         contentColor = colors.onSurface,
-        border = BorderStroke(
-            1.dp,
-            accent.copy(alpha = 0.28f),
-        ),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
     ) {
         Row(
             Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp)
@@ -136,6 +135,33 @@ fun QuizzNoticeBanner(
     }
 }
 
+@Composable
+private fun MobileErrorPanel(
+    modifier: Modifier,
+    icon: QuizzStatusIcon?,
+    actions: @Composable () -> Unit,
+    trailing: (@Composable () -> Unit)?,
+    compact: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
+        QuizzErrorPanel(
+            modifier,
+            QuizzMobileLayout.contentCardShape,
+            colors.surfaceContainerLow,
+            colors.error,
+            icon,
+            inset = 12.dp,
+            iconSize = 20.dp,
+            stacked = compact,
+            actions = actions,
+            trailing = trailing,
+            content = content,
+        )
+    }
+}
+
 /** Действие внутри уведомления, выровненное по тексту. */
 @Composable
 fun QuizzNoticeAction(label: String, icon: QuizzStatusIcon, onClick: () -> Unit, enabled: Boolean = true) {
@@ -157,6 +183,10 @@ fun QuizzInlineMessage(
     actions: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (tone == QuizzNoticeTone.ERROR) {
+        QuizzNoticeBanner(modifier, tone, icon, actions, content = content)
+        return
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (icon != null) QuizzStatusSymbol(icon, Modifier.size(24.dp), tone)
         content()

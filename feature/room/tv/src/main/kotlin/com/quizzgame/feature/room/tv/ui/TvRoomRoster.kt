@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +44,7 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
 import com.quizzgame.core.designsystem.tv.QuizzTvStatusSymbol
+import com.quizzgame.core.ui.QuizzProfileAvatar
 import com.quizzgame.core.ui.status.QUIZZ_STATUS_CHANGE_MS
 import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.feature.room.tv.R
@@ -224,13 +224,13 @@ private fun TvPlayerIdentity(player: RoomParticipant) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(36.dp).background(colors.secondaryContainer, CircleShape).clearAndSetSemantics {},
-            contentAlignment = Alignment.Center,
-        ) {
-            val nameInitial = player.displayName.take(Character.charCount(player.displayName.codePointAt(0)))
-            Text(nameInitial, color = colors.onSecondaryContainer, style = MaterialTheme.typography.titleSmall)
-        }
+        QuizzProfileAvatar(
+            player.displayName,
+            colors.secondaryContainer,
+            colors.onSecondaryContainer,
+            MaterialTheme.typography.titleSmall,
+            Modifier.size(36.dp),
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 player.displayName,

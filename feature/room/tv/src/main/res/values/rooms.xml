@@ -27,4 +27,7 @@
         <item quantity="many">Нужно ещё %d игроков</item>
         <item quantity="other">Нужно ещё %d игроков</item>
     </plurals>
+    <string name="room_close_pending">Закрываем комнату</string>
+    <string name="room_stay">Остаться в комнате</string>
+    <string name="room_transition_reconnecting">Обновим состояние игры, когда связь восстановится.</string>
 </resources>

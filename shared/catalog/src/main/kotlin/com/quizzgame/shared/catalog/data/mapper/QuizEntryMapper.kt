@@ -16,5 +16,6 @@ fun QuizEntryDto.toDomain(): QuizEntry {
         availability.status == AvailabilityStatusDto.AVAILABLE, availability.requiresAuthentication,
         stats?.questionCount, stats?.estimatedDurationSeconds,
         primaryAction?.title?.takeIf { availability.status == AvailabilityStatusDto.AVAILABLE },
+        commerce.toCommerceSummary(), modes.toGameModes(),
     )
 }

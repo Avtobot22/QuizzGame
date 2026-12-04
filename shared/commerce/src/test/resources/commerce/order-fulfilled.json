@@ -1,0 +1,26 @@
+{
+  "orderId": "order-example",
+  "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+  "modeId": "friends",
+  "offerId": "friends-rent",
+  "provider": "googlePlay",
+  "channel": "googlePlay",
+  "status": "fulfilled",
+  "createdAt": "2026-11-28T09:00:00Z",
+  "updatedAt": "2026-11-28T09:00:00Z",
+  "checkout": null,
+  "entitlement": {
+    "entitlementId": "ent-example",
+    "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+    "modeIds": [
+      "friends"
+    ],
+    "kind": "rental",
+    "status": "rentalReady",
+    "grantedAt": "2026-11-28T09:00:00Z",
+    "sourceOrderId": "order-example",
+    "activatedAt": null,
+    "expiresAt": null,
+    "activateBefore": null
+  }
+}

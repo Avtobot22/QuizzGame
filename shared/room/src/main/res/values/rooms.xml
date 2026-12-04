@@ -35,4 +35,6 @@
     <string name="room_account_changed_description">Подключитесь заново с текущим аккаунтом.</string>
     <string name="room_unavailable_description">Вернитесь назад и попробуйте открыть комнату снова.</string>
     <string name="room_reconnecting_description">Лобби откроется, когда связь восстановится.</string>
+    <string name="room_leave_unconfirmed">Выход не подтверждён</string>
+    <string name="room_close_unconfirmed">Закрытие комнаты не подтверждено</string>
 </resources>

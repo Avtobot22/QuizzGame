@@ -52,7 +52,10 @@ class TvFeedVisualTest(private val index: Int) {
             is TvFeedPreviewState.Error -> TvVisualTags.ROOT
         }
         KNode(compose) { hasTestTag(stateTag) }.assertIsDisplayed()
-        if (state is TvFeedPreviewState.Content) assertBadgeBetweenArtworkAndTitle(state)
+        if (state is TvFeedPreviewState.Content) {
+            KNode(compose) { hasTestTag(TvFeedTags.FEATURED) }.assertIsDisplayed()
+            assertBadgeWithinArtwork(state)
+        }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = checkNotNull(context.getExternalFilesDir("visual-previews"))
         File(directory, "feed-$index.png").outputStream().use { output ->
@@ -61,13 +64,13 @@ class TvFeedVisualTest(private val index: Int) {
         }
     }
 
-    private fun assertBadgeBetweenArtworkAndTitle(state: TvFeedPreviewState.Content) {
+    private fun assertBadgeWithinArtwork(state: TvFeedPreviewState.Content) {
         val card = state.value.sections.filterIsInstance<QuizRail>().first().cards.first()
         val screen = FeedPagingScreen(compose)
         val artwork = screen.artworkBounds(card.id)
         val badge = screen.cardTextBounds(card.id, checkNotNull(card.badge).text)
         val title = screen.cardTextBounds(card.id, card.title)
-        assertTrue(artwork.bottom <= badge.top)
+        assertTrue(artwork.top <= badge.top && badge.bottom <= artwork.bottom)
         assertTrue(badge.bottom <= title.top)
     }
 

@@ -23,6 +23,7 @@ import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.navigation.focus.TvEntryFocus
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.feed.tv.presentation.TvFeedIntent
+import com.quizzgame.feature.feed.tv.ui.card.featuredGame
 import com.quizzgame.feature.feed.tv.ui.paging.TvFeedRefreshAction
 import com.quizzgame.feature.feed.tv.ui.rail.TvQuizRail
 import com.quizzgame.feature.feed.tv.ui.status.TvFeedAppendingSections
@@ -71,6 +72,7 @@ internal fun TvFeedPreviewContent(
                             }
                         },
                         Modifier.padding(horizontal = QuizzTvLayout.screenInset.dp),
+                        preferInlineActions = true,
                     )
                 }
             }
@@ -96,11 +98,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedRails(
             rail,
             onOpen = {
                 focus.saveFocusedChild()
-                onIntent(TvFeedIntent.Open(it))
+                onIntent(TvFeedIntent.Open(it.entryId))
             },
             parallax = state.parallax,
             appending = rail.id in state.appendingRails,
             entryFocus = firstRailFocus.takeIf { index == 0 },
+            featured = rail.cards.featuredGame().takeIf { index == 0 },
             headerAction = if (index == 0) {
                 { TvFeedRefreshAction(state.refreshing) { onIntent(TvFeedIntent.Refresh) } }
             } else {

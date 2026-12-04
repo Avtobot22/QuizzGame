@@ -8,6 +8,7 @@ android { namespace = "com.quizzgame.feature.room.tv" }
 
 dependencies {
     api(projects.shared.room)
+    implementation(projects.shared.quizEntry)
     implementation(projects.core.designsystem.tv)
     implementation(projects.core.error.uiTv)
     implementation(projects.core.presentation)

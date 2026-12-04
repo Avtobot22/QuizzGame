@@ -11,15 +11,12 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,20 +37,22 @@ fun QuizzTopBar(
     Surface(modifier.fillMaxWidth(), color = colors.background) {
         Row(
             Modifier.windowInsetsPadding(insets)
-                .heightIn(min = 64.dp)
+                .heightIn(min = 56.dp)
                 .padding(
                     start = if (onBack == null) QuizzMobileLayout.pageGutter else 4.dp,
                     end = QuizzMobileLayout.pageGutter,
-                    top = 8.dp,
-                    bottom = 8.dp,
+                    top = 4.dp,
+                    bottom = 4.dp,
                 ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_quizz_back), stringResource(R.string.quizz_action_back))
-                }
+                QuizzIconButton(
+                    R.drawable.ic_quizz_back,
+                    stringResource(R.string.quizz_action_back),
+                    onBack,
+                )
             }
             Text(
                 title,

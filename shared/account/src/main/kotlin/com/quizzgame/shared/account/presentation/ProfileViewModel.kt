@@ -57,8 +57,9 @@ class ProfileViewModel @Inject constructor(
         val ready = state.value as? ProfileState.Ready ?: return
         val user = (ready.profile as? PlayerProfile.SignedIn)?.user
         if (user == null || ready.refreshing || ready.editor != null) return
-        val initial = user.displayName?.let(PlayerNickname::normalize) ?: generatePlayerNicknameUseCase()
-        updateReady { it.copy(editor = NicknameEditorState(initial)) }
+        val savedNickname = user.displayName?.let(PlayerNickname::normalize)
+        val initial = savedNickname ?: generatePlayerNicknameUseCase()
+        updateReady { it.copy(editor = NicknameEditorState(initial, savedNickname = savedNickname)) }
     }
 
     private fun suggestNickname() {

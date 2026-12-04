@@ -1,9 +1,9 @@
 package com.quizzgame.core.designsystem.mobile.media
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.quizzgame.core.media.ColorSpec
 import com.quizzgame.core.ui.media.readableOn
 
@@ -11,7 +11,7 @@ import com.quizzgame.core.ui.media.readableOn
 @Composable
 fun ColorSpec?.themeColor(fallback: Color): Color {
     return when (this) {
-        is ColorSpec.Hex -> Color(if (isSystemInDarkTheme()) dark else light)
+        is ColorSpec.Hex -> Color(if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) dark else light)
         is ColorSpec.Token -> semanticColor(name, fallback)
         null -> fallback
     }

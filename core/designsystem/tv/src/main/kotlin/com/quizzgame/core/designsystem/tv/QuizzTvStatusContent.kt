@@ -27,8 +27,10 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
+import com.quizzgame.core.designsystem.tv.media.QuizzTvGameCardShape
 import com.quizzgame.core.ui.QuizzConnectionIllustration
 import com.quizzgame.core.ui.QuizzSceneIllustration
+import com.quizzgame.core.ui.status.QuizzErrorPanel
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusDimensions
 import com.quizzgame.core.ui.status.QuizzStatusIcon
@@ -82,20 +84,30 @@ fun QuizzTvNoticeBanner(
     tone: QuizzNoticeTone = QuizzNoticeTone.INFORMATION,
     icon: QuizzStatusIcon? = null,
     actions: @Composable () -> Unit = {},
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val accent = when (tone) {
-        QuizzNoticeTone.NEUTRAL -> colors.onSurfaceVariant
-        QuizzNoticeTone.INFORMATION -> colors.primary
-        QuizzNoticeTone.ERROR -> colors.error
+    if (tone == QuizzNoticeTone.ERROR) {
+        CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
+            QuizzErrorPanel(
+                modifier,
+                QuizzTvGameCardShape,
+                colors.surface,
+                colors.error,
+                icon,
+                inset = 18.dp,
+                iconSize = 26.dp,
+                actions = actions,
+                trailing = trailing,
+                content = content,
+            )
+        }
+        return
     }
+    val accent = if (tone == QuizzNoticeTone.NEUTRAL) colors.onSurfaceVariant else colors.primary
     Surface(
-        modifier = modifier.fillMaxWidth().border(
-            1.dp,
-            accent.copy(alpha = 0.25f),
-            MaterialTheme.shapes.large,
-        ),
+        modifier = modifier.fillMaxWidth().border(1.dp, accent.copy(alpha = 0.25f), MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
         colors = SurfaceDefaults.colors(
             containerColor = lerp(colors.surface, accent, 0.055f),
@@ -128,6 +140,7 @@ fun QuizzTvNoticeBanner(
                 content()
                 actions()
             }
+            trailing?.invoke()
         }
     }
 }
@@ -140,6 +153,10 @@ fun QuizzTvInlineMessage(
     actions: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (tone == QuizzNoticeTone.ERROR) {
+        QuizzTvNoticeBanner(modifier, tone, icon, actions, content = content)
+        return
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (icon != null) QuizzTvStatusSymbol(icon, Modifier.size(24.dp), tone)
         content()

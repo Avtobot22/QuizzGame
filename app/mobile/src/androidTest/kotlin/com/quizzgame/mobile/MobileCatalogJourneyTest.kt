@@ -20,6 +20,7 @@ import com.quizzgame.feature.auth.mobile.ui.tags.MobileSignInTags
 import com.quizzgame.feature.dashboard.mobile.navigation.LibraryRoute
 import com.quizzgame.feature.feed.mobile.navigation.ExploreRoute
 import com.quizzgame.feature.feed.mobile.ui.tags.MobileFeedTags
+import com.quizzgame.feature.library.mobile.ui.tags.MobileLibraryTags
 import com.quizzgame.feature.play.mobile.navigation.PlayRoute
 import com.quizzgame.feature.play.mobile.ui.tags.MobilePlayTags
 import com.quizzgame.feature.quizentry.mobile.ui.tags.MobileQuizEntryTags
@@ -31,7 +32,6 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import java.io.File
-import com.quizzgame.feature.dashboard.mobile.R as DashboardR
 
 class MobileCatalogJourneyTest {
     private val compose = createAndroidComposeRule<MainActivity>()
@@ -104,7 +104,8 @@ class MobileCatalogJourneyTest {
     fun libraryShowsItsOwnStatusAndProfileOpensSeparately() {
         await(MobilePlayTags.ROOT)
         screen.tag(MobileChromeTags.item(LibraryRoute)).performClick()
-        screen.text(compose.activity.getString(DashboardR.string.library_unavailable)).assertIsDisplayed()
+        await(MobileLibraryTags.SIGN_IN)
+        screen.tag(MobileLibraryTags.SIGN_IN).assertIsDisplayed()
         screen.tag(MobileProfileTags.SCREEN).assertDoesNotExist()
 
         screen.tag(MobileChromeTags.item(ProfileRoute)).performClick()

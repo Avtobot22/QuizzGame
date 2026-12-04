@@ -1,0 +1,12 @@
+<resources>
+    <string name="commerce_requires_access">Для этого режима нужен доступ.</string>
+    <string name="commerce_cancelled">Оплата отменена</string>
+    <string name="commerce_unknown">Результат оплаты пока неизвестен. Проверьте статус.</string>
+    <string name="commerce_sign_in_required">Для этого действия войдите в аккаунт.</string>
+    <string name="commerce_price_changed">Условия изменились. Проверьте цену и подтвердите действие ещё раз.</string>
+    <string name="commerce_already_owned">Доступ уже приобретён. Обновите библиотеку или восстановите покупки.</string>
+    <string name="commerce_order_in_progress">Заказ уже оформляется. Проверьте его статус через восстановление покупок.</string>
+    <string name="commerce_conflict">Не удалось сверить покупку с аккаунтом.</string>
+    <string name="commerce_service_unavailable">Google Play или предложение недоступны на этом устройстве.</string>
+    <string name="commerce_network">Не удалось загрузить данные. Попробуйте ещё раз.</string>
+</resources>

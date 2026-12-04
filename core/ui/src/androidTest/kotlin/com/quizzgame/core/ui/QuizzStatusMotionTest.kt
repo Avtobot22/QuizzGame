@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,7 +18,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import com.quizzgame.core.ui.status.QuizzGameLaunchArtwork
+import com.quizzgame.core.ui.media.GameTransition
+import com.quizzgame.core.ui.media.GameTransitionStatus
 import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.core.ui.status.quizzStatusIconMotion
 import org.junit.Assert.assertEquals
@@ -46,11 +49,26 @@ class QuizzStatusMotionTest(private val motionScale: Float) {
     }
 
     @Test
-    fun launchOrbitRespectsMotionScaleAndStopsAfterConfirmation() {
+    fun transitionIndicatorRespectsMotionScaleAndStopsAfterConfirmation() {
         val started = mutableStateOf(false)
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            QuizzGameLaunchArtwork(started.value, Color(0xFF006A64), Modifier.size(144.dp).testTag(FRAME))
+            CompositionLocalProvider(LocalQuizzCatalogColors provides QuizzCatalogPalettes.Dark) {
+                val status = if (started.value) {
+                    GameTransitionStatus("Game started")
+                } else {
+                    GameTransitionStatus("Preparing the game", inProgress = true)
+                }
+                GameTransition(
+                    title = "Cinema",
+                    artwork = null,
+                    mediaLoader = null,
+                    tint = Color(0xFF006A64),
+                    status = status,
+                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.size(280.dp).testTag(FRAME),
+                )
+            }
         }
         compose.mainClock.advanceTimeByFrame()
         val waiting = frame()

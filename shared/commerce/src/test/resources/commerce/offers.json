@@ -1,0 +1,58 @@
+{
+  "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+  "modeId": "friends",
+  "access": {
+    "status": "purchaseRequired",
+    "expiresAt": null,
+    "activateBefore": null
+  },
+  "serverTime": "2026-11-28T09:00:00Z",
+  "offers": [
+    {
+      "offerId": "friends-buy",
+      "kind": "buy",
+      "scope": {
+        "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+        "modeIds": [
+          "friends"
+        ]
+      },
+      "terms": {},
+      "paymentOptions": [
+        {
+          "provider": "googlePlay",
+          "productId": "example.quiz.friends",
+          "purchaseOptionId": "buy",
+          "priceSource": "provider",
+          "quoteId": "example-buy-quote",
+          "quoteExpiresAt": "2026-11-28T09:15:00Z"
+        }
+      ]
+    },
+    {
+      "offerId": "friends-rent",
+      "kind": "rent",
+      "scope": {
+        "entryId": "58e2b5b5-05e6-43f5-9580-8e88ec7130fd",
+        "modeIds": [
+          "friends"
+        ]
+      },
+      "terms": {
+        "durationSeconds": 604800,
+        "activation": "firstGameStart",
+        "activateBefore": null
+      },
+      "paymentOptions": [
+        {
+          "provider": "googlePlay",
+          "productId": "example.quiz.friends",
+          "purchaseOptionId": "rent",
+          "priceSource": "provider",
+          "quoteId": "example-rent-quote",
+          "quoteExpiresAt": "2026-11-28T09:15:00Z"
+        }
+      ]
+    }
+  ]
+}

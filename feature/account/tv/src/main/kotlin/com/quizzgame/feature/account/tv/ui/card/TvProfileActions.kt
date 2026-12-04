@@ -15,6 +15,7 @@ import com.quizzgame.core.designsystem.tv.QuizzTvActionRow
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonTone
+import com.quizzgame.core.designsystem.tv.QuizzTvNoticeAction
 import com.quizzgame.core.designsystem.tv.QuizzTvNoticeBanner
 import com.quizzgame.core.designsystem.tv.QuizzTvProgressStrip
 import com.quizzgame.core.navigation.focus.TvEntryFocus
@@ -55,11 +56,12 @@ internal fun TvProfileRecovery(refreshing: Boolean, retry: () -> Unit, requestFo
             if (refreshing) {
                 QuizzTvProgressStrip(stringResource(R.string.profile_loading))
             } else {
-                QuizzTvButton(
+                QuizzTvNoticeAction(
+                    stringResource(R.string.profile_retry),
                     retry,
                     Modifier.focusRequester(focus),
-                    style = QuizzTvButtonStyle.SECONDARY,
-                ) { Text(stringResource(R.string.profile_retry)) }
+                    icon = QuizzStatusIcon.SYNC,
+                )
             }
         },
     ) {

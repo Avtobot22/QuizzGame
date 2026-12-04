@@ -3,7 +3,7 @@ package com.quizzgame.feature.feed.mobile.ui.rail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -43,7 +43,10 @@ internal fun MobileQuizRail(
         )
         LazyRow(
             modifier = Modifier.testTag(MobileFeedTags.row(rail.id)),
-            contentPadding = PaddingValues(20.dp),
+            contentPadding = PaddingValues(
+                horizontal = QuizzMobileLayout.pageGutter,
+                vertical = 8.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(cards.itemCount, key = cards.itemKey { it.id }) { index ->
@@ -55,6 +58,7 @@ internal fun MobileQuizRail(
                 item { MobileRailSkeleton(Modifier.width(QuizzMobileLayout.railCardWidth)) }
             }
             val append = cards.loadState.append
+            val error = (cards.loadState.refresh as? LoadState.Error) ?: (append as? LoadState.Error)
             if (append is LoadState.Loading) {
                 item {
                     MobileRailSkeleton(
@@ -62,29 +66,19 @@ internal fun MobileQuizRail(
                     )
                 }
             }
-            if (append is LoadState.Error) {
+            if (error != null) {
                 item {
                     MobileFeedPageError(
-                        append.error,
+                        error.error,
                         true,
                         cards::retry,
                         onSignIn,
-                        Modifier.width(QuizzMobileLayout.railCardWidth).height(railCardHeight()),
+                        modifier = Modifier.width(QuizzMobileLayout.railCardWidth).heightIn(min = railCardHeight()),
                         tag = MobileFeedTags.retryRail(rail.id),
-                        compact = true,
+                        cardSlot = true,
                     )
                 }
             }
-        }
-        val refresh = cards.loadState.refresh
-        if (refresh is LoadState.Error) {
-            MobileFeedPageError(
-                refresh.error,
-                true,
-                cards::retry,
-                onSignIn,
-                tag = MobileFeedTags.retryRail(rail.id),
-            )
         }
     }
 }
