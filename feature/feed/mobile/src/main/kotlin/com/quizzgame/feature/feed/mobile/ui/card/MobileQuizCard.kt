@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -26,6 +25,7 @@ import com.quizzgame.core.designsystem.mobile.QuizzMobileProgressTrack
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileBadge
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileGameCard
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileMedia
+import com.quizzgame.core.ui.media.QuizzCoverColors
 import com.quizzgame.core.ui.media.QuizzCoverLayout
 import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
 import com.quizzgame.feature.feed.mobile.R
@@ -66,7 +66,7 @@ internal fun MobileQuizCover(card: QuizCard, onClick: () -> Unit, modifier: Modi
             Text(
                 card.title,
                 style = if (featured) typography.headlineSmall else typography.titleMedium,
-                color = Color.White,
+                color = QuizzCoverColors.title,
                 maxLines = if (featured) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -74,7 +74,7 @@ internal fun MobileQuizCover(card: QuizCard, onClick: () -> Unit, modifier: Modi
                 Text(
                     it,
                     style = typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = QuizzCoverColors.subtitle,
                     maxLines = if (featured) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )

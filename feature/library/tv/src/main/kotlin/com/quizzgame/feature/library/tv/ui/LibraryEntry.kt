@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -27,10 +26,10 @@ import com.quizzgame.core.designsystem.tv.media.QuizzTvGameCard
 import com.quizzgame.core.designsystem.tv.media.quizzTvContentCardHeight
 import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.ui.QuizzIconLabel
+import com.quizzgame.core.ui.media.QuizzCoverColors
 import com.quizzgame.core.ui.media.quizzAccessDateTime
 import com.quizzgame.core.ui.media.quizzModeTitle
 import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
-import com.quizzgame.core.ui.tokens.QuizzPalette
 import com.quizzgame.feature.library.tv.R
 import com.quizzgame.feature.library.tv.ui.tags.TvLibraryTags
 import com.quizzgame.shared.catalog.domain.entity.ModeAccess
@@ -48,7 +47,7 @@ internal fun LibraryEntry(game: LibraryGame, onEntry: (String) -> Unit) {
         Text(
             game.title ?: stringResource(R.string.library_item_fallback),
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = QuizzCoverColors.title,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -106,7 +105,7 @@ private fun LibraryGameAccess(game: LibraryGame) {
             Text(
                 modes.joinToString(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f),
+                color = QuizzCoverColors.accessModes,
             )
         }
         val icon = if (access.status == ModeAccessStatus.OWNED) {
@@ -114,8 +113,8 @@ private fun LibraryGameAccess(game: LibraryGame) {
         } else {
             UiR.drawable.ic_quizz_clock
         }
-        QuizzIconLabel(icon, iconSize = 16.dp, tint = QuizzPalette.primary80) {
-            Text(status, color = QuizzPalette.primary80, style = MaterialTheme.typography.labelMedium)
+        QuizzIconLabel(icon, iconSize = 16.dp, tint = QuizzCoverColors.accessStatus) {
+            Text(status, color = QuizzCoverColors.accessStatus, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

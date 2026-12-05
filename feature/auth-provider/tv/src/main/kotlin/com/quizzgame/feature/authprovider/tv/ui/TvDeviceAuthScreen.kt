@@ -1,11 +1,10 @@
 package com.quizzgame.feature.authprovider.tv.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
 import com.quizzgame.core.designsystem.tv.QuizzTvCenteredContent
+import com.quizzgame.core.designsystem.tv.QuizzTvPanel
 import com.quizzgame.core.designsystem.tv.QuizzTvScreenScaffold
 import com.quizzgame.core.navigation.focus.TvEntryFocus
 import com.quizzgame.core.ui.QuizzAuthArtwork
@@ -58,18 +58,13 @@ fun TvDeviceAuthScreen(signIn: @Composable (startDeviceAuth: (() -> Unit)?) -> U
 
 @Composable
 internal fun TvDeviceAuthStage(state: TvDeviceAuthState, onRetry: () -> Unit, onBack: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     QuizzTvScreenScaffold {
         QuizzTvCenteredContent {
             TvDeviceAuthIntro()
-            Column(
-                Modifier
-                    .widthIn(max = 500.dp)
-                    .fillMaxWidth()
-                    .background(colors.surfaceVariant.copy(alpha = 0.35f), MaterialTheme.shapes.extraLarge)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            QuizzTvPanel(
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+                itemSpacing = 10.dp,
+                modifier = Modifier.widthIn(max = 500.dp).fillMaxWidth(),
             ) {
                 TvDeviceAuthContent(state, onRetry, onBack)
                 if (state == TvDeviceAuthState.Starting || state is TvDeviceAuthState.Waiting) {

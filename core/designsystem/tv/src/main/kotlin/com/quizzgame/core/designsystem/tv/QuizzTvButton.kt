@@ -19,6 +19,7 @@ import androidx.tv.material3.ButtonColors
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.MaterialTheme
+import com.quizzgame.core.ui.tokens.QuizzDimensions
 import com.quizzgame.core.ui.tokens.QuizzProviderColors
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 
@@ -49,7 +50,7 @@ fun QuizzTvButton(
             tone == QuizzTvButtonTone.DANGER    -> dangerButtonColors(style)
             else                              -> standardButtonColors(style)
         },
-        scale = ButtonDefaults.scale(focusedScale = 1.025f),
+        scale = ButtonDefaults.scale(focusedScale = QuizzDimensions.tvFocusScaleButton),
         border = ButtonDefaults.border(
             border = defaultButtonBorder(style, tone, shape),
             focusedBorder = if (primary) {

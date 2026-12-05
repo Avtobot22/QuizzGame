@@ -43,7 +43,6 @@ internal fun ModeQuizHeader(quiz: QuizEntry, modifier: Modifier = Modifier) {
         quiz.title,
         modifier,
         description = quiz.subtitle ?: quiz.description,
-        coverRatio = 16f / 9f,
     ) {
         val modeCount = pluralStringResource(R.plurals.game_mode_count, quiz.modes.size, quiz.modes.size)
         val questionCount = quiz.questionCount?.let { pluralStringResource(R.plurals.game_mode_questions, it, it) }

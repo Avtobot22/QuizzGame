@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -13,9 +12,9 @@ import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileContentCard
 import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.ui.QuizzIconLabel
+import com.quizzgame.core.ui.media.QuizzCoverColors
 import com.quizzgame.core.ui.media.quizzAccessDateTime
 import com.quizzgame.core.ui.media.quizzModeTitle
-import com.quizzgame.core.ui.tokens.QuizzPalette
 import com.quizzgame.feature.library.mobile.R
 import com.quizzgame.feature.library.mobile.ui.tags.MobileLibraryTags
 import com.quizzgame.shared.catalog.domain.entity.ModeAccess
@@ -33,7 +32,7 @@ internal fun LibraryEntry(game: LibraryGame, onEntry: (String) -> Unit) {
         Text(
             game.title ?: stringResource(R.string.library_item_fallback),
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = QuizzCoverColors.title,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -52,7 +51,7 @@ private fun LibraryGameAccess(game: LibraryGame) {
             Text(
                 modes.joinToString(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f),
+                color = QuizzCoverColors.accessModes,
             )
         }
         val icon = if (access.status == ModeAccessStatus.OWNED) {
@@ -60,7 +59,7 @@ private fun LibraryGameAccess(game: LibraryGame) {
         } else {
             UiR.drawable.ic_quizz_clock
         }
-        val color = QuizzPalette.primary80
+        val color = QuizzCoverColors.accessStatus
         QuizzIconLabel(icon, iconSize = 14.dp, tint = color) {
             Text(status, color = color, style = MaterialTheme.typography.labelMedium)
         }

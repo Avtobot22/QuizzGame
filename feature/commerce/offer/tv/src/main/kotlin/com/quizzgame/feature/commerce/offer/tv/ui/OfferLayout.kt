@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +28,7 @@ import com.quizzgame.core.designsystem.tv.QuizzTvScreenScaffold
 import com.quizzgame.core.designsystem.tv.QuizzTvSkeleton
 import com.quizzgame.core.designsystem.tv.media.QuizzTvGameHeader
 import com.quizzgame.core.navigation.focus.TvEntryFocus
+import com.quizzgame.core.ui.media.QuizzGameHeaderSkeleton
 import com.quizzgame.core.ui.quizzSkeleton
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.commerce.offer.tv.R
@@ -123,7 +123,6 @@ private fun GameOverview(game: GamePreview, mode: String, modifier: Modifier = M
         game.title ?: mode,
         modifier,
         description = game.description,
-        coverRatio = 16f / 9f,
     ) {
         if (game.title != null) {
             Text(mode, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
@@ -170,25 +169,19 @@ private fun OfferSkeleton() {
         ) {
             if (maxWidth >= 720.dp) {
                 Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    OverviewSkeleton(Modifier.weight(0.4f))
+                    QuizzGameHeaderSkeleton(
+                        MaterialTheme.shapes.large,
+                        Modifier.weight(0.4f),
+                    )
                     OptionsSkeleton(Modifier.weight(0.6f))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OverviewSkeleton()
+                    QuizzGameHeaderSkeleton(MaterialTheme.shapes.large)
                     OptionsSkeleton()
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun OverviewSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).quizzSkeleton(MaterialTheme.shapes.large))
-        Box(Modifier.fillMaxWidth(0.48f).height(28.dp).quizzSkeleton())
-        Box(Modifier.fillMaxWidth(0.85f).height(16.dp).quizzSkeleton())
     }
 }
 

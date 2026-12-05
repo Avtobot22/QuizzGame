@@ -1,30 +1,26 @@
 package com.quizzgame.feature.auth.tv.ui.code
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvActionRow
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.QuizzTvButtonStyle
 import com.quizzgame.core.designsystem.tv.QuizzTvCenteredContent
 import com.quizzgame.core.designsystem.tv.QuizzTvCodeInput
+import com.quizzgame.core.designsystem.tv.QuizzTvPanel
 import com.quizzgame.core.designsystem.tv.QuizzTvProgressStrip
 import com.quizzgame.core.navigation.focus.TvEntryFocus
 import com.quizzgame.feature.auth.tv.R
@@ -47,7 +43,6 @@ internal fun TvCodeScreen(
     onBack: () -> Unit,
     onIntent: (TvSignInIntent) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val failure = state.failure ?: AuthFailure.Expired.takeIf { elapsed >= step.form.expiresAtMillis }
     val expired = step.form.isExpired(elapsed, state.failure)
     val canRequest = state.canRequest(elapsed)
@@ -58,12 +53,10 @@ internal fun TvCodeScreen(
             stringResource(R.string.auth_enter_code),
             stringResource(R.string.auth_sent, step.form.challenge.maskedDestination),
         )
-        Column(
-            Modifier.widthIn(max = 780.dp).fillMaxWidth().testTag(TvSignInTags.CODE_SCREEN)
-                .background(colors.surfaceVariant.copy(alpha = 0.35f), MaterialTheme.shapes.extraLarge)
-                .padding(horizontal = 28.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        QuizzTvPanel(
+            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 20.dp),
+            itemSpacing = 14.dp,
+            modifier = Modifier.widthIn(max = 780.dp).fillMaxWidth().testTag(TvSignInTags.CODE_SCREEN),
         ) {
             key(step.form.challenge.id) {
                 QuizzTvCodeInput(

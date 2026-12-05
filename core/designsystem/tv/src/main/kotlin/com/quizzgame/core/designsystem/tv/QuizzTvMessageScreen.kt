@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import com.quizzgame.core.ui.status.QuizzStatusIcon
+import com.quizzgame.core.ui.tokens.QuizzTvLayout
 
 @Composable
 fun QuizzTvMessageScreen(
@@ -27,7 +28,7 @@ fun QuizzTvMessageScreen(
         contentAlignment = Alignment.Center,
     ) {
         QuizzTvStatusContent(
-            Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            Modifier.widthIn(max = QuizzTvLayout.statusWidth.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
             icon = icon,
         ) {
             QuizzTvStatusCopy(title, message)

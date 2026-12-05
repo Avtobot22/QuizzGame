@@ -3,7 +3,6 @@ package com.quizzgame.feature.commerce.offer.mobile.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +24,7 @@ import com.quizzgame.core.designsystem.mobile.QuizzMobileSkeleton
 import com.quizzgame.core.designsystem.mobile.QuizzScreenScaffold
 import com.quizzgame.core.designsystem.mobile.QuizzTopBar
 import com.quizzgame.core.designsystem.mobile.media.QuizzMobileGameHeader
+import com.quizzgame.core.ui.media.QuizzGameHeaderSkeleton
 import com.quizzgame.core.ui.quizzSkeleton
 import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
 import com.quizzgame.feature.commerce.offer.mobile.R
@@ -137,21 +137,12 @@ private fun OfferSkeleton() {
                 .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            OverviewSkeleton()
+            QuizzGameHeaderSkeleton(
+                RectangleShape,
+                coverRatio = QuizzCatalogDimensions.compactHeroAspectRatio,
+            )
             OptionsSkeleton()
         }
-    }
-}
-
-@Composable
-private fun OverviewSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(QuizzCatalogDimensions.compactHeroAspectRatio)
-                .quizzSkeleton(RectangleShape),
-        )
-        Box(Modifier.fillMaxWidth(0.48f).height(28.dp).quizzSkeleton())
-        Box(Modifier.fillMaxWidth(0.85f).height(16.dp).quizzSkeleton())
     }
 }
 
