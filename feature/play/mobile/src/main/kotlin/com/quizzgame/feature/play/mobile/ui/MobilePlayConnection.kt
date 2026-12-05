@@ -37,6 +37,7 @@ import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
 import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.QuizzProfileAvatar
+import com.quizzgame.core.ui.tokens.withTabularNumbers
 import com.quizzgame.feature.play.mobile.R
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayIntent
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayJoinIdentity
@@ -118,10 +119,7 @@ private fun MobilePlayFields(
             onNext = { focus.moveFocus(FocusDirection.Down) },
             onDone = { onSubmit() },
         ),
-        textStyle = MaterialTheme.typography.headlineSmall.copy(
-            fontFeatureSettings = "tnum",
-            letterSpacing = 2.sp,
-        ),
+        textStyle = MaterialTheme.typography.headlineSmall.withTabularNumbers().copy(letterSpacing = 2.sp),
         shape = MaterialTheme.shapes.medium,
         enabled = !state.joining,
         isError = codeError,

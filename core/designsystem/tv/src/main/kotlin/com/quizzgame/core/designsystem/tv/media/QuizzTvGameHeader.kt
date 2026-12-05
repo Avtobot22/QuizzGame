@@ -14,6 +14,7 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.ui.media.QuizzArtworkFade
 import com.quizzgame.core.ui.media.quizzArtworkFade
+import com.quizzgame.core.ui.tokens.QuizzCatalogDimensions
 
 /** Визуальный контекст игры. Факты и условия доступа поставляет экран. */
 @Composable
@@ -22,7 +23,7 @@ fun QuizzTvGameHeader(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
-    coverRatio: Float = 16f / 9f,
+    coverRatio: Float = QuizzCatalogDimensions.artworkAspectRatio,
     details: @Composable () -> Unit = {},
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {

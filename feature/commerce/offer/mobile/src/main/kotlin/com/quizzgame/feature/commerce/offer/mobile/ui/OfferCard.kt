@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
 import com.quizzgame.core.ui.media.quizzAccessDateTime
+import com.quizzgame.core.ui.tokens.withTabularNumbers
 import com.quizzgame.feature.commerce.offer.mobile.R
 import com.quizzgame.shared.catalog.domain.entity.OfferKind
 import com.quizzgame.shared.commerce.domain.entity.CommerceOffer
@@ -89,7 +90,7 @@ private fun OfferHeading(title: String, price: String, buy: Boolean) {
             Icon(painterResource(icon), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         }
-        Text(price, style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"))
+        Text(price, style = MaterialTheme.typography.headlineMedium.withTabularNumbers())
     }
 }
 

@@ -25,6 +25,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.media.QuizzTvGameCard
 import com.quizzgame.core.ui.media.quizzAccessDateTime
+import com.quizzgame.core.ui.tokens.withTabularNumbers
 import com.quizzgame.feature.commerce.offer.tv.R
 import com.quizzgame.shared.catalog.domain.entity.OfferKind
 import com.quizzgame.shared.commerce.domain.entity.CommerceOffer
@@ -85,7 +86,7 @@ private fun OfferHeading(title: String, price: String, buy: Boolean) {
             Icon(painterResource(icon), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         }
-        Text(price, style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"))
+        Text(price, style = MaterialTheme.typography.headlineMedium.withTabularNumbers())
     }
 }
 
