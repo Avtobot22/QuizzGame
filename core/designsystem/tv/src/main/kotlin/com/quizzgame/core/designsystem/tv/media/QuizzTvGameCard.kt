@@ -15,6 +15,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import com.quizzgame.core.ui.tokens.QuizzDimensions
 
 /** Основа карточки каталога. Данные, оформление обложки и действия задаёт экран. */
 @Composable
@@ -42,7 +43,7 @@ fun QuizzTvGameCard(
             focusedContainerColor = focusedContainerColor ?: lerp(colors.surface, colors.surfaceVariant, 0.6f),
             focusedContentColor = colors.onSurface,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.025f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = QuizzDimensions.tvFocusScaleCard),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(BorderStroke(2.dp, focusColor), shape = shape),
         ),

@@ -38,6 +38,7 @@ import com.quizzgame.core.ui.media.quizzAccessDateTime
 import com.quizzgame.core.ui.quizzSkeleton
 import com.quizzgame.core.ui.status.QuizzNoticeTone
 import com.quizzgame.core.ui.status.QuizzStatusIcon
+import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.gamemode.tv.R
 import com.quizzgame.feature.gamemode.tv.presentation.TvModeHostState
 import com.quizzgame.shared.catalog.domain.entity.ModeAccess
@@ -48,7 +49,7 @@ import com.quizzgame.shared.commerce.domain.entity.CommerceIssue
 internal fun ModeSkeleton() {
     QuizzTvSkeleton(stringResource(R.string.game_mode_loading)) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 16.dp),
+            Modifier.fillMaxSize().padding(horizontal = QuizzTvLayout.screenInset.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(Modifier.fillMaxWidth().aspectRatio(4f).quizzSkeleton(MaterialTheme.shapes.large))
