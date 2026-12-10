@@ -23,9 +23,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: ./.github/actions/android-check
         with:
+          sdk-packages-token: ${{ secrets.SDK_PACKAGES_TOKEN }}
           task: detekt
           report-name: reports-detekt
 
@@ -38,9 +38,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: ./.github/actions/android-check
         with:
+          sdk-packages-token: ${{ secrets.SDK_PACKAGES_TOKEN }}
           task: ciLint
           report-name: reports-lint
 
@@ -57,9 +57,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: ./.github/actions/android-check
         with:
+          sdk-packages-token: ${{ secrets.SDK_PACKAGES_TOKEN }}
           task: ciUnitTest${{ matrix.variant }}
           report-name: reports-unit-tests-${{ matrix.variant }}
 
@@ -80,9 +80,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: ./.github/actions/android-check
         with:
+          sdk-packages-token: ${{ secrets.SDK_PACKAGES_TOKEN }}
           task: ciAssemble${{ matrix.variant }}
           report-name: reports-build-${{ matrix.variant }}
           application-variant: ${{ matrix.artifact-variant }}
@@ -96,9 +96,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: ./.github/actions/android-check
         with:
+          sdk-packages-token: ${{ secrets.SDK_PACKAGES_TOKEN }}
           task: ciAssembleAndroidTest
           report-name: reports-instrumentation
           instrumentation-apks: 'true'

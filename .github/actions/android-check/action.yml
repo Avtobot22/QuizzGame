@@ -2,6 +2,9 @@ name: Android check
 description: Set up the Android toolchain, run a Gradle check, and collect its artifacts.
 
 inputs:
+  sdk-packages-token:
+    description: Read-only GitHub Packages token for the repository owner.
+    required: true
   task:
     description: Root Gradle task to run.
     required: true
@@ -41,7 +44,14 @@ runs:
       shell: bash
       env:
         GRADLE_TASK: ${{ inputs.task }}
-      run: ./gradlew "$GRADLE_TASK" --continue --stacktrace
+        ORG_GRADLE_PROJECT_githubPackagesUsername: ${{ github.repository_owner }}
+        ORG_GRADLE_PROJECT_githubPackagesPassword: ${{ inputs.sdk-packages-token }}
+      run: |
+        if [[ -z "$ORG_GRADLE_PROJECT_githubPackagesPassword" ]]; then
+          echo "::error::Configure SDK_PACKAGES_TOKEN for GitHub Packages (see README)."
+          exit 1
+        fi
+        ./gradlew "$GRADLE_TASK" --continue --stacktrace
     - name: Upload reports and test results
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

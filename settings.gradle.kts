@@ -1,3 +1,5 @@
+import org.gradle.authentication.http.BasicAuthentication
+
 pluginManagement {
     repositories {
         google {
@@ -12,6 +14,10 @@ pluginManagement {
     }
 }
 
+val useLocalSdks = providers.gradleProperty("useLocalSdks").orNull == "true"
+val githubPackagesUsername = providers.gradleProperty("githubPackagesUsername")
+val githubPackagesPassword = providers.gradleProperty("githubPackagesPassword")
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -23,6 +29,28 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        if (!useLocalSdks) {
+            maven {
+                name = "featureFlagsPackages"
+                url = uri("https://maven.pkg.github.com/avtobot22/feature-flags")
+                content { includeGroup("io.github.avtobot22.featureflags") }
+                credentials {
+                    username = githubPackagesUsername.orNull
+                    password = githubPackagesPassword.orNull
+                }
+                authentication { create<BasicAuthentication>("basic") }
+            }
+            maven {
+                name = "androidMockPackages"
+                url = uri("https://maven.pkg.github.com/avtobot22/android-mock-server")
+                content { includeGroup("io.github.avtobot22.androidmock") }
+                credentials {
+                    username = githubPackagesUsername.orNull
+                    password = githubPackagesPassword.orNull
+                }
+                authentication { create<BasicAuthentication>("basic") }
+            }
+        }
     }
 }
 
@@ -87,26 +115,30 @@ include(":feature:game-mode:mobile")
 include(":feature:room:tv")
 include(":feature:room:mobile")
 
-val mockSdkDirectory = file("external/android-mock-server")
-check(mockSdkDirectory.resolve("settings.gradle.kts").isFile) {
-    "Initialize the pinned mock SDK: git submodule update --init --recursive"
-}
-includeBuild(mockSdkDirectory) {
-    dependencySubstitution {
-        substitute(module("dev.androidmock:mock-core")).using(project(":mock-core"))
-        substitute(module("dev.androidmock:mock-okhttp-server")).using(project(":mock-okhttp-server"))
+if (useLocalSdks) {
+    val mockSdkDirectory = file("external/android-mock-server")
+    val flagsSdkDirectory = file("external/feature-flags")
+    check(listOf(mockSdkDirectory, flagsSdkDirectory).all { it.resolve("settings.gradle.kts").isFile }) {
+        "Local SDK mode requires both SDK checkouts. Run: git submodule update --init --recursive"
     }
-}
 
-val flagsSdkDirectory = file("external/feature-flags")
-check(flagsSdkDirectory.resolve("settings.gradle.kts").isFile) {
-    "Initialize the pinned feature flags SDK: git submodule update --init --recursive"
-}
-includeBuild(flagsSdkDirectory) {
-    dependencySubstitution {
-        substitute(module("local.featureflags:core")).using(project(":feature-flags-core"))
-        substitute(module("local.featureflags:json")).using(project(":feature-flags-json"))
-        substitute(module("local.featureflags:android")).using(project(":feature-flags-android"))
-        substitute(module("local.featureflags:retrofit")).using(project(":feature-flags-retrofit"))
+    includeBuild(mockSdkDirectory) {
+        dependencySubstitution {
+            substitute(module("io.github.avtobot22.androidmock:mock-core")).using(project(":mock-core"))
+            substitute(module("io.github.avtobot22.androidmock:mock-okhttp-server"))
+                .using(project(":mock-okhttp-server"))
+        }
+    }
+    includeBuild(flagsSdkDirectory) {
+        dependencySubstitution {
+            substitute(module("io.github.avtobot22.featureflags:feature-flags-core"))
+                .using(project(":feature-flags-core"))
+            substitute(module("io.github.avtobot22.featureflags:feature-flags-json"))
+                .using(project(":feature-flags-json"))
+            substitute(module("io.github.avtobot22.featureflags:feature-flags-android"))
+                .using(project(":feature-flags-android"))
+            substitute(module("io.github.avtobot22.featureflags:feature-flags-retrofit"))
+                .using(project(":feature-flags-retrofit"))
+        }
     }
 }
