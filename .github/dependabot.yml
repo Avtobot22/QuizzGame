@@ -1,11 +1,27 @@
 version: 2
+registries:
+  feature-flags-packages:
+    type: maven-repository
+    url: https://maven.pkg.github.com/avtobot22/feature-flags
+    username: Avtobot22
+    password: ${{ secrets.SDK_PACKAGES_TOKEN }}
+  android-mock-packages:
+    type: maven-repository
+    url: https://maven.pkg.github.com/avtobot22/android-mock-server
+    username: Avtobot22
+    password: ${{ secrets.SDK_PACKAGES_TOKEN }}
 updates:
   - package-ecosystem: gradle
     directory: /
+    registries: [feature-flags-packages, android-mock-packages]
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      feature-flags:
+        patterns: ['io.github.avtobot22.featureflags:*']
+      android-mock:
+        patterns: ['io.github.avtobot22.androidmock:*']
       kotlin:
         patterns: ['org.jetbrains.kotlin*']
       android-gradle:
