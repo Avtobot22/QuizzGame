@@ -27,4 +27,6 @@ internal fun errorCopyResources(key: ErrorCopyKey): ErrorCopyResources = when (k
     )
     ErrorCopyKey.STORAGE_PROBLEM -> ErrorCopyResources(R.string.quizz_error_storage_problem, QuizzStatusIcon.GENERIC)
     ErrorCopyKey.GENERIC_FAILURE -> ErrorCopyResources(R.string.quizz_error_generic_failure, QuizzStatusIcon.GENERIC)
+    ErrorCopyKey.GAME_RECONNECTING, ErrorCopyKey.GAME_SESSION_ENDED, ErrorCopyKey.GAME_VERSION_UNSUPPORTED ->
+        gameErrorCopyResources(key)
 }

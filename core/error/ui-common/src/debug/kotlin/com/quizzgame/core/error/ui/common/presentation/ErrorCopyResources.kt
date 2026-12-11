@@ -31,4 +31,6 @@ internal fun errorCopyResources(key: ErrorCopyKey): ErrorCopyResources = when (k
         R.string.quizz_error_mock_configuration,
         QuizzStatusIcon.GENERIC,
     )
+    ErrorCopyKey.GAME_RECONNECTING, ErrorCopyKey.GAME_SESSION_ENDED, ErrorCopyKey.GAME_VERSION_UNSUPPORTED ->
+        gameErrorCopyResources(key)
 }

@@ -9,6 +9,7 @@ enum class QuizzStatusIcon(@get:DrawableRes val resource: Int) {
     SYNC(R.drawable.ic_quizz_refresh),
     LOCK(R.drawable.ic_quizz_lock),
     CLOCK(R.drawable.ic_quizz_clock),
+    PAUSE(R.drawable.ic_quizz_pause),
     CHECK(R.drawable.ic_quizz_check),
     PEOPLE(R.drawable.ic_quizz_people),
     REMOVE_PLAYER(R.drawable.ic_quizz_remove_player),
