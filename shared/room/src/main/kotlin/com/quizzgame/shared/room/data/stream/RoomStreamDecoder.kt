@@ -12,11 +12,12 @@ import com.quizzgame.shared.room.domain.entity.session.RoomRole
 import com.quizzgame.shared.room.domain.entity.session.roomUuid
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
 import javax.inject.Inject
 
 internal class RoomStreamDecoder @Inject constructor(private val json: Json, private val links: RoomJoinLink) {
     fun decode(text: String, role: RoomRole): RoomStreamEvent? = try {
-        require(text.length <= MAX_FRAME_LENGTH)
+        require(text.length <= MAX_FRAME_LENGTH && text.encodeToByteArray().size <= MAX_FRAME_LENGTH)
         val event = json.decodeFromString<RoomWsEnvelope>(text)
         require(event.version >= 0)
         roomInstant(event.sentAt)
@@ -32,6 +33,7 @@ internal class RoomStreamDecoder @Inject constructor(private val json: Json, pri
                 val gameId = json.decodeFromJsonElement<RoomWsStarted>(event.payload).gameSessionId
                 RoomStreamEvent.Started(event.version, requireNotNull(gameId.roomUuid()))
             }
+            "game.snapshot" -> RoomStreamEvent.Game(event.version, event.payload.jsonObject)
             else -> null
         }
     } catch (_: IllegalArgumentException) {

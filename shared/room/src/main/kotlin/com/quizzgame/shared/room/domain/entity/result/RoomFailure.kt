@@ -7,6 +7,7 @@ data class RoomFailure(
     val reason: RoomFailureReason? = null,
     val retryAfterSeconds: Long? = null,
     val uncertain: Boolean = false,
+    val reasonCode: Int? = null,
 ) {
     internal val terminal: Boolean get() = reason in TERMINAL_REASONS
 }
