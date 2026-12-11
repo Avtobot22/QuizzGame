@@ -37,6 +37,9 @@ tasks.register("ciLint") {
     dependsOn(
         ":shared:auth:lint",
         ":shared:room:lint",
+        ":shared:game:lint",
+        ":feature:game:tv:lint",
+        ":feature:game:mobile:lint",
         ":feature:room:mobile:lint",
         ":feature:room:tv:lint",
         ":feature:auth:mobile:lint",
@@ -94,6 +97,7 @@ tasks.register("ciUnitTestDebug") {
     dependsOn(
         ":shared:auth:testDebugUnitTest",
         ":shared:room:testDebugUnitTest",
+        ":shared:game:testDebugUnitTest",
         ":feature:auth-provider:mobile:testDebugUnitTest",
         ":feature:dashboard:tv:testDebugUnitTest",
         ":feature:dashboard:mobile:testDebugUnitTest",
@@ -139,6 +143,7 @@ tasks.register("ciUnitTestRelease") {
     dependsOn(
         ":shared:auth:testReleaseUnitTest",
         ":shared:room:testReleaseUnitTest",
+        ":shared:game:testReleaseUnitTest",
         ":feature:auth-provider:mobile:testReleaseUnitTest",
         ":feature:dashboard:tv:testReleaseUnitTest",
         ":feature:dashboard:mobile:testReleaseUnitTest",

@@ -22,14 +22,18 @@ import com.quizzgame.shared.room.domain.entity.result.RoomResult
 import com.quizzgame.shared.room.domain.entity.session.RoomId
 import com.quizzgame.shared.room.domain.entity.session.RoomRole
 import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
+import com.quizzgame.shared.room.domain.entity.session.gameSessionId
 import com.quizzgame.shared.room.domain.repository.RoomAccountState
+import com.quizzgame.shared.room.domain.repository.RoomGameRoom
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -224,11 +228,16 @@ class RoomSessionCoordinatorTest {
                 val snapshot = http.json.decodeFromString<SnapshotDto>(fixture("mobile-room-snapshot"))
                 val version = snapshot.version + 1
                 http.enqueue(MockResponse().setResponseCode(504).setHeadersDelay(600, TimeUnit.MILLISECONDS))
-                http.reply(200, http.json.encodeToString(snapshot.copy(version = version, state = "inGame")))
+                val sessionId = UUID.randomUUID()
+                http.reply(
+                    200,
+                    http.json.encodeToString(
+                        snapshot.copy(version = version, state = "inGame", gameSessionId = sessionId.toString()),
+                    ),
+                )
 
                 val leave = async { fixture.coordinator.sendCommand(room.room.id, RoomCommand.Leave) }
                 assertEquals("DELETE", withContext(Dispatchers.IO) { http.request() }.method)
-                val sessionId = UUID.randomUUID()
                 val started = """
                     {"type":"room.started","version":$version,"sentAt":"2026-11-19T15:41:00Z",
                      "payload":{"gameSessionId":"$sessionId"}}
@@ -299,6 +308,56 @@ class RoomSessionCoordinatorTest {
                 assertEquals(confirmed.toDomain(RoomRole.HOST, http.links), updated.snapshot)
             } finally {
                 fixture.coordinator.exitLobby(lobby)
+            }
+        }
+    }
+
+    @Test
+    fun foregroundKeepsTheSocketAcrossLobbyExitAndRestoresGameWithoutStartedEvent() = runBlocking {
+        RoomHttpFixture().use { http ->
+            val dto = http.json.decodeFromString<SnapshotDto>(fixture("mobile-room-snapshot"))
+            val gameId = UUID.randomUUID()
+            val game = dto.copy(state = "inGame", version = dto.version + 1, gameSessionId = gameId.toString())
+            val server = CompletableDeferred<WebSocket>()
+            http.enqueue(
+                MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
+                    override fun onMessage(webSocket: WebSocket, text: String) {
+                        if (server.complete(webSocket)) webSocket.send(http.snapshotEvent(dto))
+                    }
+                }),
+            )
+            val sockets = ApiWebSockets { path, listener ->
+                val url = checkNotNull(http.client.retrofit.baseUrl().resolve(path))
+                http.client.httpClient.newWebSocket(Request.Builder().url(url).build(), listener)
+            }
+            val fixture = Fixture(http, Dispatchers.IO, sockets)
+            val room = fixture.participant()
+            fixture.coordinator.restore()
+            fixture.coordinator.persist(room)
+            val foreground = launch { fixture.coordinator.foreground.run() }
+            try {
+                val lobby = (fixture.coordinator.enterLobby(room.room.id) as RoomResult.Success).value
+                withTimeout(5_000) { lobby.states.first { it is RoomStreamState.Active } }
+                fixture.coordinator.exitLobby(lobby)
+                withTimeout(5_000) {
+                    val ws = server.await()
+                    assertTrue(ws.send(http.snapshotEvent(game)))
+                    assertTrue(
+                        ws.send(
+                            """{"type":"game.snapshot","version":1,"sentAt":"2026-12-10T08:00:00Z","payload":""" +
+                                """{"roomId":"${game.roomId}","gameSessionId":"$gameId"}}""",
+                        ),
+                    )
+                    val state = fixture.coordinator.gameRoom.first {
+                        (it as? RoomResult.Success)?.value?.frame != null
+                    } as RoomResult.Success<RoomGameRoom?>
+                    assertEquals(gameId, state.value?.stream?.gameSessionId)
+                    assertEquals(1L, state.value?.frame?.version)
+                    assertEquals(1, http.requestCount)
+                }
+            } finally {
+                foreground.cancelAndJoin()
+                server.await().close(1000, null)
             }
         }
     }

@@ -7,6 +7,7 @@ plugins {
 android { namespace = "com.quizzgame.feature.play.mobile" }
 
 dependencies {
+    api(projects.feature.game.mobile)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(projects.core.coroutines)

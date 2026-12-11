@@ -1,0 +1,25 @@
+{
+  "roomId": "c3171ea0-1670-499f-9d5c-8f54f1e3cc91",
+  "gameSessionId": "7dd524ad-7c44-4cf1-8529-3c7a6c67f7ef",
+  "gameVersion": 42,
+  "protocolVersion": 1,
+  "modeId": "friends",
+  "rules": {"inputTopology":"phones","pacing":"hostAdvance","scorePolicy":"accuracyAndSpeed","maxSpeedBonus":300},
+  "phase": "questionOpen",
+  "phaseId": "b5d61f8d-295e-4286-bf54-e4635e4b6d91",
+  "serverTime": "2026-12-10T08:37:05Z",
+  "openedAt": "2026-12-10T08:37:00Z",
+  "deadlineAt": "2026-12-10T08:37:20Z",
+  "question": {
+    "questionInstanceId":"a4f67dbf-0048-46c5-8526-4f26a90f12ae",
+    "questionId":"d04d79aa-ad93-4bb4-b7cb-cbef77a2c45a",
+    "index":3,"total":15,"roundIndex":1,
+    "layout":{"kind":"textGrid","version":1},
+    "prompt":{"text":"Какая планета ближе всего к Солнцу?"},
+    "interaction":{"kind":"singleChoice","version":1},
+    "options":[{"id":"a","label":"A","text":"Венера"},{"id":"b","label":"B","text":"Марс"},{"id":"c","label":"C","text":"Меркурий"}]
+  },
+  "answerProgress":{"answeredCount":2,"eligibleCount":4},
+  "permissions":{"canAnswer":true,"canAdvance":false,"canAbort":false,"canReportMediaReady":false},
+  "self":{"playerId":"1f6f405b-ab64-41c7-8e41-48d67c248b8f","answer":{"status":"notSubmitted"},"score":2000}
+}

@@ -30,4 +30,6 @@
     <string name="room_close_pending">Закрываем комнату</string>
     <string name="room_stay">Остаться в комнате</string>
     <string name="room_transition_reconnecting">Обновим состояние игры, когда связь восстановится.</string>
+    <string name="room_start_action">Начать игру</string>
+    <string name="room_start_failed">Не удалось запустить игру</string>
 </resources>

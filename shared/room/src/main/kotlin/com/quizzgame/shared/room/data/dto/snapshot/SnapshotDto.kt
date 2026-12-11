@@ -15,4 +15,6 @@ internal data class SnapshotDto(
     val expiresAt: String,
     val join: InviteDto? = null,
     val modeId: String? = null,
+    val gameSessionId: String? = null,
+    val activeGame: ActiveGameDto? = null,
 )
