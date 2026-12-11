@@ -5,9 +5,11 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.quizzgame.core.navigation.registration.FeatureEntries
 import com.quizzgame.feature.play.mobile.ui.MobilePlayScreen
+import com.quizzgame.shared.game.domain.entity.GameId
 
 data class MobilePlayCallbacks(
     val openLobby: (String) -> Boolean,
+    val openGame: (GameId) -> Boolean = { false },
     val signIn: (String, String) -> Boolean,
 )
 

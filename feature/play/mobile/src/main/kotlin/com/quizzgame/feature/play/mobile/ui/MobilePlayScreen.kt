@@ -20,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.quizzgame.feature.game.mobile.ui.MobileActiveGameBanner
 import com.quizzgame.feature.play.mobile.navigation.MobileJoinRoute
 import com.quizzgame.feature.play.mobile.navigation.MobilePlayCallbacks
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayIntent
@@ -54,9 +55,15 @@ internal fun MobilePlayScreen(callbacks: MobilePlayCallbacks, draft: MobileJoinR
         }
     }
     val onScan = mobilePlayScanner(onIntent)
-    MobilePlayContent(state, onIntent, onScan = onScan, onSignIn = {
-        callbacks.signIn(state.code, state.nickname)
-    })
+    MobilePlayContent(
+        state,
+        onIntent,
+        onScan = onScan,
+        onSignIn = { callbacks.signIn(state.code, state.nickname) },
+        activeGame = { modifier ->
+            MobileActiveGameBanner({ callbacks.openLobby(it) }, { callbacks.openGame(it) }, modifier)
+        },
+    )
 }
 
 @Composable

@@ -55,7 +55,9 @@ internal fun MobilePlayConnection(
     onScan: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
+    showActiveGameBanner: Boolean = false,
 ) {
+    if (showActiveGameBanner && state.activeRoom != null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.activeRoom != null) {
             QuizzButton(
