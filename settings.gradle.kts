@@ -115,6 +115,7 @@ include(":feature:library:mobile")
 include(":feature:game-mode:mobile")
 include(":feature:room:tv")
 include(":feature:room:mobile")
+include(":feature:game:tv")
 include(":feature:game:mobile")
 
 if (useLocalSdks) {

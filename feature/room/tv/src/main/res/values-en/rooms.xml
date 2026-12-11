@@ -28,4 +28,6 @@
     <string name="room_close_pending">Closing the room</string>
     <string name="room_stay">Stay in the room</string>
     <string name="room_transition_reconnecting">The game status will update when the connection returns.</string>
+    <string name="room_start_action">Start game</string>
+    <string name="room_start_failed">Could not start the game</string>
 </resources>

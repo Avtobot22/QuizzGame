@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import com.quizzgame.core.designsystem.tv.QuizzTvButton
+import com.quizzgame.feature.room.tv.R
 import com.quizzgame.feature.room.tv.presentation.TvLobbyState
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomParticipant
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
@@ -20,6 +24,7 @@ internal fun TvLobbyBody(
     state: TvLobbyState,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onStart: (Long) -> Unit = {},
     onManage: (RoomParticipant, FocusRequester) -> Unit,
 ) {
     val room = state.snapshot
@@ -42,6 +47,11 @@ internal fun TvLobbyBody(
                 TvLobbyNotice(notice, onRetry)
             } else {
                 TvRoomReadiness(room)
+                if (room.permissions.canStart && room.phase == RoomPhase.LOBBY) {
+                    QuizzTvButton({ onStart(room.version) }, enabled = state.live && !state.sending) {
+                        Text(stringResource(R.string.room_start_action))
+                    }
+                }
             }
         }
     }

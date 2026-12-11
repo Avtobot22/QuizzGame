@@ -152,6 +152,19 @@ private fun dashboardContext(
                 false
             }
         },
+        replace = {
+            navigator.replace(it)
+            true
+        },
+        home = {
+            if (dashboard.tabs.any { it.id == feed.id && it.enabled }) {
+                navigator.switchTopLevel(feed)
+                navigator.popUpTo(feed)
+                onRequestFocus()
+            } else {
+                back()
+            }
+        },
         activeTab = (navigator.state.snapshot.active as DashboardTabRoute).id,
         openSettings = {
             if (dashboard.tabs.any { it.id == settings.id && it.enabled }) {

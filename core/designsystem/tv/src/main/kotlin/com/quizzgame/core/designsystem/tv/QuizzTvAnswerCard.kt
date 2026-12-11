@@ -21,6 +21,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.SelectableSurfaceColors
 import androidx.tv.material3.SelectableSurfaceDefaults
 import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.quizzgame.core.ui.LocalQuizzGameColors
 import com.quizzgame.core.ui.QuizzGameColors
@@ -36,8 +37,27 @@ fun QuizzTvAnswerCard(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    QuizzTvAnswerSurface(state, modifier, onClick, interactionSource) {
+        AnswerCardContent(title, helperText, state)
+    }
+}
+
+/** Ответ с произвольным содержимым. Без действия карточка не участвует в D-pad навигации. */
+@Composable
+fun QuizzTvAnswerSurface(
+    state: AnswerVisualState,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
+    idleContainerColor: Color = Color.Unspecified,
+    content: @Composable () -> Unit,
+) {
     val game = LocalQuizzGameColors.current
-    val background = game.backgroundFor(state)
+    val background = if (state == AnswerVisualState.IDLE && idleContainerColor != Color.Unspecified) {
+        idleContainerColor
+    } else {
+        game.backgroundFor(state)
+    }
     val foreground = game.contentFor(state)
     val feedback = when (state) {
         AnswerVisualState.CORRECT -> stringResource(R.string.quizz_answer_correct)
@@ -45,11 +65,20 @@ fun QuizzTvAnswerCard(
         else -> null
     }
     val shape = RoundedCornerShape(16.dp)
+    val accessible = modifier.semantics { if (feedback != null) stateDescription = feedback }
+    if (onClick == null) {
+        Surface(
+            modifier = accessible,
+            shape = shape,
+            colors = SurfaceDefaults.colors(containerColor = background, contentColor = foreground),
+        ) { content() }
+        return
+    }
     Surface(
         selected = state == AnswerVisualState.SELECTED,
         onClick = onClick,
         enabled = state != AnswerVisualState.DISABLED,
-        modifier = modifier.semantics { if (feedback != null) stateDescription = feedback },
+        modifier = accessible,
         interactionSource = interactionSource,
         shape = SelectableSurfaceDefaults.shape(shape = shape),
         colors = answerSurfaceColors(background, foreground),
@@ -60,10 +89,11 @@ fun QuizzTvAnswerCard(
         ),
         border = SelectableSurfaceDefaults.border(
             focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface), 2.dp, shape),
+            selectedBorder = Border(BorderStroke(2.dp, foreground), 0.dp, shape),
         ),
         glow = SelectableSurfaceDefaults.glow(),
     ) {
-        AnswerCardContent(title, helperText, state)
+        content()
     }
 }
 

@@ -38,6 +38,7 @@ tasks.register("ciLint") {
         ":shared:auth:lint",
         ":shared:room:lint",
         ":shared:game:lint",
+        ":feature:game:tv:lint",
         ":feature:game:mobile:lint",
         ":feature:room:mobile:lint",
         ":feature:room:tv:lint",

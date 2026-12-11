@@ -37,6 +37,7 @@ internal class TvLobbyViewModel @AssistedInject constructor(
 
     private val roomId = RoomId(id)
     private val restarts = MutableStateFlow(0)
+    private var startAttempt: RoomCommand.Start? = null
     private var loadedGameId: UUID? = null
 
     override fun createInitialState() = TvLobbyState()
@@ -102,6 +103,8 @@ internal class TvLobbyViewModel @AssistedInject constructor(
 
     private fun send(intent: TvLobbyIntent.Command) {
         val command = when (intent) {
+            is TvLobbyIntent.Start -> startAttempt?.takeIf { it.expectedVersion == intent.expectedVersion }
+                ?: RoomCommand.Start(intent.expectedVersion, UUID.randomUUID()).also { startAttempt = it }
             is TvLobbyIntent.Kick -> RoomCommand.Kick(intent.participantId)
             TvLobbyIntent.Close   -> RoomCommand.Close
         }
@@ -109,6 +112,7 @@ internal class TvLobbyViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val result = sendRoomCommandUseCase(roomId, command)
             val failure = (result as? RoomResult.Failed)?.failure
+            if (intent is TvLobbyIntent.Start && failure?.uncertain != true) startAttempt = null
             updateState { current ->
                 val inLobby = !current.gameStarted && current.snapshot?.phase == RoomPhase.LOBBY
                 val canShowError = current.endReason == null && (intent == TvLobbyIntent.Close || inLobby)
