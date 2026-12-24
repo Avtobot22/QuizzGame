@@ -8,8 +8,10 @@ import com.quizzgame.core.coroutines.DispatcherProvider
 import com.quizzgame.core.session.refresh.RefreshRevocationPolicy
 import com.quizzgame.debug.network.debugAppNetworkFactory
 import com.quizzgame.debug.network.mocks.SplashMockScenario
+import com.quizzgame.debug.network.mocks.localizedTabs
 import com.quizzgame.debug.startup.openDebugSession
 import com.quizzgame.tv.BuildConfig
+import com.quizzgame.tv.R
 import com.quizzgame.tv.network.mocks.tvMockRules
 import dagger.Module
 import dagger.Provides
@@ -41,7 +43,14 @@ object AppServicesModule {
             BuildConfig.DEBUG_FAIL_NETWORK_ONCE,
             revocationPolicy,
             externalLoopbackPort = BuildConfig.ROOM_MOCK_PORT,
-            platformRules = ::tvMockRules,
+            platformRules = { assets, json ->
+                val labels = mapOf(
+                    "feed" to R.string.debug_tab_home,
+                    "library" to R.string.debug_tab_library,
+                    "settings" to R.string.debug_tab_settings,
+                )
+                tvMockRules(assets.localizedTabs(context, json, "mock/bodies/dashboard.json", labels), json)
+            },
         )
     }
 }

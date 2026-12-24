@@ -1,5 +1,6 @@
 package com.quizzgame.tv.network.mocks
 
+import com.quizzgame.debug.network.mocks.catalogEntries
 import dev.androidmock.core.dsl.BodyAssetResolver
 import dev.androidmock.core.dsl.RulesDsl
 import dev.androidmock.core.request.HeaderEntry
@@ -41,20 +42,17 @@ internal fun RulesDsl.feedMockRules(assets: BodyAssetResolver, json: Json) {
             }
         }
     }
-    val entryIds = listOf("001", "002", "003", "004", "005")
-    entryIds.forEach { suffix ->
-        val id = "78e2b5b5-05e6-43f5-9580-2e88ec713$suffix"
-        rule("catalog-paged-entry-$suffix", "/api/tv/quiz-entries/$id") {
+    val entries = assets.catalogEntries(
+        json,
+        "quiz-entry.json",
+        "feed-page-1.json",
+        "feed-page-2.json",
+        "feed-rail-a-page-2.json",
+    )
+    entries.forEach { (id, body) ->
+        rule("catalog-paged-entry-$id", "/api/tv/quiz-entries/$id") {
             match { method("GET") }
-            respondWith { _, _ ->
-                val body = assets.read("mock/bodies/quiz-entry.json").decodeToString()
-                    .replace("58e2b5b5-05e6-43f5-1580-8e88ec7130fd", id)
-                ResponseSpec(
-                    status = HTTP_OK,
-                    headers = listOf(HeaderEntry("Content-Type", "application/json")),
-                    body = ResponseBody.Bytes(body.encodeToByteArray()),
-                )
-            }
+            respond { bodyJson(body) }
         }
     }
 }
