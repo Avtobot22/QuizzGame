@@ -8,6 +8,7 @@ internal sealed interface TvLobbyIntent {
     data object DismissCommandError : TvLobbyIntent
     sealed interface Command : TvLobbyIntent
 
+    data class Start(val expectedVersion: Long) : Command
     data class Kick(val participantId: ParticipantId) : Command
     data object Close : Command
 }
