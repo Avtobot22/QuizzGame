@@ -61,6 +61,7 @@ dependencies {
     implementation(projects.shared.commerce)
     implementation(projects.core.payment.googlePlay)
     implementation(projects.feature.room.tv)
+    implementation(projects.feature.game.tv)
     implementation(projects.core.navigation)
     implementation(projects.core.featureFlags)
     implementation(projects.feature.splash.tv)

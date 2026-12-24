@@ -12,6 +12,7 @@ import com.quizzgame.core.network.config.createNetworkJson
 import com.quizzgame.shared.room.data.api.RoomRemoteDataSource
 import com.quizzgame.shared.room.domain.entity.admission.RoomEndpointSettings
 import com.quizzgame.shared.room.domain.entity.admission.RoomJoinLink
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import retrofit2.Response
@@ -29,19 +30,21 @@ internal class RoomHttpFixture(credentials: CredentialsProvider = CredentialsPro
         json,
         credentials,
     ).createApiClient()
-    val remote = RoomRemoteDataSource(
-        object : ApiCallExecutor {
-            override suspend fun <S : Any, T> call(service: Class<S>, request: suspend S.() -> T): ApiCallResult<T> =
-                ApiCallResult.Executed(client.results.call { client.retrofit.create(service).request() })
+    val executor = object : ApiCallExecutor {
+        override suspend fun <S : Any, T> call(service: Class<S>, request: suspend S.() -> T): ApiCallResult<T> =
+            ApiCallResult.Executed(client.results.call { client.retrofit.create(service).request() })
 
-            override suspend fun <S : Any, T> response(
-                service: Class<S>,
-                request: suspend S.() -> Response<T>,
-            ): ApiCallResult<T> =
-                ApiCallResult.Executed(client.results.response { client.retrofit.create(service).request() })
-        },
-        links,
-    )
+        override suspend fun <S : Any, T> response(
+            service: Class<S>,
+            request: suspend S.() -> Response<T>,
+        ): ApiCallResult<T> =
+            ApiCallResult.Executed(client.results.response { client.retrofit.create(service).request() })
+    }
+    val remote = RoomRemoteDataSource(executor, links)
+
+    fun dispatchWith(dispatcher: Dispatcher) {
+        server.dispatcher = dispatcher
+    }
 
     fun reply(status: Int, body: String = "", retryAfter: Long? = null) {
         server.enqueue(

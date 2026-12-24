@@ -27,6 +27,10 @@ class ErrorUiMapperTest {
             ErrorCopyKey.UNEXPECTED_RESPONSE to (R.string.quizz_error_unexpected_response to QuizzStatusIcon.GENERIC),
             ErrorCopyKey.STORAGE_PROBLEM to (R.string.quizz_error_storage_problem to QuizzStatusIcon.GENERIC),
             ErrorCopyKey.GENERIC_FAILURE to (R.string.quizz_error_generic_failure to QuizzStatusIcon.GENERIC),
+            ErrorCopyKey.GAME_RECONNECTING to (R.string.quizz_error_game_reconnecting to QuizzStatusIcon.NETWORK),
+            ErrorCopyKey.GAME_SESSION_ENDED to (R.string.quizz_error_game_session_ended to QuizzStatusIcon.ROOM),
+            ErrorCopyKey.GAME_VERSION_UNSUPPORTED to
+                (R.string.quizz_error_game_version_unsupported to QuizzStatusIcon.GENERIC),
         )
         assertEquals(ErrorCopyKey.entries.filterNot { it.name == "MOCK_CONFIGURATION" }.toSet(), cases.keys)
         cases.forEach { (key, expected) ->

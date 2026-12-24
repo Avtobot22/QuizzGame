@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.quizzgame.app.navigation.ExternalNavigationRouter
 import com.quizzgame.app.presentation.AppRootViewModel
 import com.quizzgame.app.presentation.CommerceForegroundViewModel
@@ -22,7 +25,9 @@ import com.quizzgame.feature.authprovider.mobile.navigation.YandexAppLink
 import com.quizzgame.feature.authprovider.mobile.navigation.YandexLinkInbox
 import com.quizzgame.mobile.navigation.MobileCatalogNavigationHost
 import com.quizzgame.mobile.navigation.MobileNavigationContext
+import com.quizzgame.shared.room.domain.repository.RoomGameTransport
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -45,6 +50,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var mediaLoader: CatalogMediaLoader
 
+    @Inject
+    lateinit var roomGameTransport: RoomGameTransport
+
     override fun onResume() {
         super.onResume()
         commerceViewModel.onResumed()
@@ -58,6 +66,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) { roomGameTransport.whileForeground() }
+        }
         if (savedInstanceState == null) acceptNavigationIntent(intent)
         setContent {
             CompositionLocalProvider(

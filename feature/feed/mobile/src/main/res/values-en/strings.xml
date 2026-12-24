@@ -4,7 +4,7 @@
     <string name="feed_refresh">Refresh</string>
     <string name="feed_empty">Your next game starts here</string>
     <string name="feed_bookmarked">Bookmarked</string>
-    <string name="feed_in_progress">In progress</string>
+    <string name="feed_in_progress">Progress: %1$d%%</string>
     <string name="feed_completed">Completed</string>
     <string name="feed_tv_label">Play on TV</string>
     <string name="feed_featured">Featured</string>

@@ -23,7 +23,6 @@ import com.quizzgame.shared.room.domain.entity.session.ParticipantId
 import com.quizzgame.shared.room.domain.entity.session.RoomId
 import com.quizzgame.shared.room.domain.entity.session.RoomSession
 import com.quizzgame.shared.room.domain.entity.session.RoomStreamState
-import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomSnapshot
 import com.quizzgame.shared.room.domain.repository.RoomAccountState
 import kotlinx.coroutines.CoroutineScope
@@ -59,6 +58,7 @@ internal class RoomSessionCoordinator @Inject constructor(
     private val mutations = Mutex()
     private val lock = Mutex()
     private val mutableSession = MutableStateFlow<RoomSession?>(null)
+    private val gamePublication = RoomGamePublication()
     private val connection = RoomConnectionLoop(remote::snapshot, connector::observe)
     private var expiration: Job? = null
     private var room: ActiveRoom? = null
@@ -75,6 +75,8 @@ internal class RoomSessionCoordinator @Inject constructor(
                 }
             }
             mutableSession.value = value?.saved?.session
+            gamePublication.invalidate()
+            gamePublication.publish(room)
         }
     private var hydrated = false
     private var stream: Job? = null
@@ -82,6 +84,37 @@ internal class RoomSessionCoordinator @Inject constructor(
     private val commands = RoomCommands(remote)
 
     val session = mutableSession.asStateFlow()
+    val gameRoom = gamePublication.state
+    val foreground = RoomForegroundLease(scope, lock, accountState, onAcquire = {
+        when (val result = restoreLocked()) {
+            is RoomResult.Failed -> gamePublication.fail(result)
+            is RoomResult.Success -> {
+                gamePublication.publish(room)
+                room?.let(::startConnection)
+            }
+        }
+    }, onRelease = {
+        val current = room
+        if (current == null || current.attendance == 0) {
+            stopConnection()
+            current?.updateConnectionState(RoomStreamState.Reconnecting(current.snapshot))
+            gamePublication.publish(room)
+        }
+    }, onReconnect = { active ->
+        val current = room
+        if (current == null) {
+            when (val result = restoreLocked()) {
+                is RoomResult.Failed -> gamePublication.fail(result)
+                is RoomResult.Success -> room?.takeIf { active }?.let(::startConnection)
+            }
+        } else {
+            stopConnection()
+            current.updateConnectionState(RoomStreamState.Reconnecting(current.snapshot))
+            gamePublication.publish(room)
+            if (active || current.attendance > 0) startConnection(current)
+        }
+    })
+    val gameAdmission = RoomGameAdmission(lock, accountState, gamePublication, { room }, ::end)
 
     init {
         scope.launch {
@@ -127,9 +160,10 @@ internal class RoomSessionCoordinator @Inject constructor(
     suspend fun exitLobby(subscription: RoomLobbySubscription) = lock.withLock {
         val current = room?.takeIf { it.subscription === subscription } ?: return@withLock
         current.attendance--
-        if (current.attendance == 0) {
+        if (current.attendance == 0 && !foreground.held) {
             stopConnection()
             current.updateConnectionState(RoomStreamState.Reconnecting(current.snapshot))
+            gamePublication.publish(room)
         }
     }
 
@@ -142,6 +176,7 @@ internal class RoomSessionCoordinator @Inject constructor(
                 val invalid = saved.invalidReason(accountState.value)
                 if (invalid == null) {
                     room = ActiveRoom(saved, acquired.snapshot)
+                    if (foreground.active) room?.let(::startConnection)
                     RoomResult.Success(saved.session)
                 } else {
                     store.clear()
@@ -169,16 +204,31 @@ internal class RoomSessionCoordinator @Inject constructor(
 
             override suspend fun publish(value: RoomSnapshot, connected: Boolean) {
                 lock.withLock {
-                    if (currentConnection()) current.applySnapshot(value, connected)?.let { end(current, it) }
+                    if (currentConnection()) {
+                        current.applySnapshot(value, connected)?.let { end(current, it) }
+                        if (room === current) gamePublication.publish(room)
+                    }
                 }
             }
 
             override suspend fun started(event: RoomStreamEvent.Started) = lock.withLock {
-                if (currentConnection()) current.applyStarted(event)
+                if (currentConnection()) {
+                    current.applyStarted(event)
+                    gamePublication.publish(room)
+                }
+            }
+
+            override suspend fun game(event: RoomStreamEvent.Game) = lock.withLock {
+                if (currentConnection() && current.applyGame(event)) gamePublication.publish(room)
             }
 
             override suspend fun update(state: RoomStreamState) = lock.withLock {
-                if (currentConnection()) current.updateConnectionState(state)
+                if (currentConnection()) {
+                    gamePublication.invalidate()
+                    current.frame = null
+                    current.updateConnectionState(state)
+                    gamePublication.publish(room)
+                }
             }
 
             override suspend fun end(reason: RoomFailureReason, version: Long?): Boolean = lock.withLock {
@@ -228,7 +278,8 @@ internal class RoomSessionCoordinator @Inject constructor(
             !command.endsMembership() && result.failure.reason in ROOM_VERSION_CONFLICTS -> {
                 stopConnection()
                 admitted.updateConnectionState(RoomStreamState.Reconnecting(admitted.snapshot))
-                if (admitted.attendance > 0) startConnection(admitted)
+                gamePublication.publish(room)
+                if (foreground.active || admitted.attendance > 0) startConnection(admitted)
                 result
             }
             else -> result
@@ -244,7 +295,7 @@ internal class RoomSessionCoordinator @Inject constructor(
                     val reason = result.value?.let {
                         admitted.applySnapshot(it, admitted.connected, provisional = command is RoomCommand.Start)
                     }
-                    if (reason != null) end(admitted, reason)
+                    if (reason != null) end(admitted, reason) else gamePublication.publish(room)
                     RoomResult.Success(Unit)
                 }
             }
@@ -265,72 +316,16 @@ internal class RoomSessionCoordinator @Inject constructor(
 
     private fun stopConnection() {
         connectionEpoch++
+        gamePublication.invalidate()
+        room?.frame = null
         stream?.cancel()
         stream = null
-    }
-
-    private class ActiveRoom(val saved: StoredRoom, var snapshot: RoomSnapshot?) {
-        val state = MutableStateFlow<RoomStreamState>(RoomStreamState.Connecting)
-        val subscription = RoomLobbySubscription(saved.self, state.asStateFlow())
-        var latestVersion = snapshot?.version ?: -1L
-            private set
-        private var provisionalSnapshot = false
-        var attendance = 0
-        val connected: Boolean
-            get() = when (val stream = state.value) {
-                is RoomStreamState.Active -> true
-                is RoomStreamState.Started -> stream.connected
-                else -> false
-            }
-
-        fun commandSnapshot(command: RoomCommand): RoomSnapshot? =
-            if (command.endsMembership()) snapshot else (state.value as? RoomStreamState.Active)?.snapshot
-
-        fun isValid(account: SessionState): Boolean = saved.invalidReason(account) == null
-
-        fun applyExitSnapshot(result: RoomResult<RoomSnapshot>?): RoomFailureReason? = when (result) {
-            is RoomResult.Success -> applySnapshot(result.value, connected)
-            is RoomResult.Failed -> result.failure.reason.takeIf { result.failure.terminal }
-            null -> null
-        }
-
-        fun applySnapshot(value: RoomSnapshot, connected: Boolean, provisional: Boolean = false): RoomFailureReason? {
-            if (value.version < latestVersion) return null
-            val cached = snapshot?.takeIf { it.version == value.version && (!provisionalSnapshot || provisional) }
-            val latest = cached ?: value
-            val self = saved.self
-            val ended = when {
-                latest.phase == RoomPhase.CLOSED -> RoomFailureReason.CLOSED
-                self != null && latest.players.none { it.id == self } -> RoomFailureReason.REMOVED
-                else -> null
-            }
-            if (ended == null) {
-                latestVersion = latest.version
-                snapshot = latest
-                if (cached == null) provisionalSnapshot = provisional
-                updateConnectionState(
-                    if (connected) RoomStreamState.Active(latest) else RoomStreamState.Reconnecting(latest),
-                )
-            }
-            return ended
-        }
-
-        fun applyStarted(event: RoomStreamEvent.Started) {
-            if (event.version < latestVersion) return
-            latestVersion = event.version
-            state.value = RoomStreamState.Started(event.gameSessionId, snapshot, connected = true)
-        }
-
-        fun updateConnectionState(next: RoomStreamState) {
-            val started = state.value as? RoomStreamState.Started
-            state.value = started?.copy(last = snapshot, connected = next is RoomStreamState.Active) ?: next
-        }
     }
 }
 
 internal class RoomLobbySubscription(val self: ParticipantId?, val states: StateFlow<RoomStreamState>)
 
-private fun StoredRoom.invalidReason(account: SessionState): RoomFailureReason? = when {
+internal fun StoredRoom.invalidReason(account: SessionState): RoomFailureReason? = when {
     accountGeneration != null && account.conflictsWith(accountGeneration) -> RoomFailureReason.ACCOUNT_CHANGED
     !credential.expiresAt.isAfter(Instant.now()) -> RoomFailureReason.EXPIRED
     else -> null

@@ -36,6 +36,10 @@ val RoomStreamState.endReason: RoomFailureReason?
         else                      -> null
     }
 
+/** Идентификатор игры из авторитетного снимка комнаты или события commit. */
+val RoomStreamState.gameSessionId: UUID?
+    get() = visibleSnapshot?.gameSessionId ?: (this as? RoomStreamState.Started)?.gameSessionId
+
 /** Комната уже перешла из лобби в игровой сеанс. */
 val RoomStreamState.gameStarted: Boolean
     get() = this is RoomStreamState.Started || visibleSnapshot?.phase == RoomPhase.IN_GAME

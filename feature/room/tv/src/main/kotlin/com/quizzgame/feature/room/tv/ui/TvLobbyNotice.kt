@@ -78,6 +78,7 @@ private fun RetryAction(onRetry: () -> Unit) {
 internal fun TvLobbyState.notice(): RoomLobbyNotice? {
     val error = commandError ?: return reconnectingNotice(stream)
     val (title, icon) = when (error.command) {
+        is TvLobbyIntent.Start -> R.string.room_start_failed to QuizzStatusIcon.NETWORK
         is TvLobbyIntent.Kick -> R.string.room_kick_failed to QuizzStatusIcon.REMOVE_PLAYER
         TvLobbyIntent.Close -> {
             val label = if (error.failure.uncertain) R.string.room_close_unconfirmed else R.string.room_close_failed

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quizzgame.core.designsystem.mobile.QuizzButton
 import com.quizzgame.core.designsystem.mobile.QuizzButtonStyle
+import com.quizzgame.core.designsystem.mobile.QuizzLabeledDivider
 import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.QuizzProfileAvatar
 import com.quizzgame.core.ui.tokens.withTabularNumbers
@@ -214,19 +214,7 @@ internal fun MobilePlayValidationText(message: String) {
 
 @Composable
 private fun MobilePlayQrOption(onScan: () -> Unit, enabled: Boolean) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HorizontalDivider(Modifier.weight(1f))
-        Text(
-            stringResource(R.string.play_or),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-        HorizontalDivider(Modifier.weight(1f))
-    }
+    QuizzLabeledDivider(stringResource(R.string.play_or))
     QuizzButton(
         onScan,
         Modifier.fillMaxWidth().testTag(MobilePlayTags.SCAN),

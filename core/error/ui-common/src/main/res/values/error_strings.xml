@@ -17,4 +17,7 @@
     <string name="quizz_error_action_open_settings">Открыть настройки</string>
     <string name="quizz_error_action_dismiss">Закрыть</string>
     <string name="quizz_error_action_exit">Выйти</string>
+    <string name="quizz_error_game_reconnecting">Связь с игрой прервалась</string>
+    <string name="quizz_error_game_session_ended">Комната больше недоступна</string>
+    <string name="quizz_error_game_version_unsupported">Обновите приложение, чтобы играть в этой комнате</string>
 </resources>

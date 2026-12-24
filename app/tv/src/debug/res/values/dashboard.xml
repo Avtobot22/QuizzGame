@@ -1,0 +1,5 @@
+<resources>
+    <string name="debug_tab_home">Главная</string>
+    <string name="debug_tab_library">Библиотека</string>
+    <string name="debug_tab_settings">Настройки</string>
+</resources>

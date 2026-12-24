@@ -90,6 +90,10 @@ internal class RoomConnectionLoop(
             observer.started(event)
             false
         }
+        is RoomStreamEvent.Game -> {
+            observer.game(event)
+            false
+        }
         RoomStreamEvent.Invalid -> false
     }
 

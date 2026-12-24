@@ -21,7 +21,9 @@ import androidx.tv.material3.Text
 import com.quizzgame.core.designsystem.tv.QuizzTvButton
 import com.quizzgame.core.designsystem.tv.media.QuizzTvBackdrop
 import com.quizzgame.core.designsystem.tv.media.QuizzTvGameCardShape
+import com.quizzgame.core.ui.QuizzIconLabel
 import com.quizzgame.core.ui.media.hasCatalogArtwork
+import com.quizzgame.core.ui.status.QuizzStatusIcon
 import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.feed.tv.R
 import com.quizzgame.feature.feed.tv.ui.tags.TvFeedTags
@@ -44,7 +46,9 @@ internal fun TvFeedFeatured(card: QuizCard, onOpen: () -> Unit, topAction: (@Com
                 .padding(start = contentInset, top = contentInset, bottom = contentInset),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.feed_featured), color = colors.primary, style = typography.labelLarge)
+            QuizzIconLabel(QuizzStatusIcon.TURBO.resource, iconSize = 18.dp, tint = colors.primary) {
+                Text(stringResource(R.string.feed_featured), color = colors.primary, style = typography.labelLarge)
+            }
             Text(
                 card.title,
                 Modifier.semantics { heading() },
@@ -53,7 +57,13 @@ internal fun TvFeedFeatured(card: QuizCard, onOpen: () -> Unit, topAction: (@Com
                 style = typography.headlineLarge,
             )
             card.subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = colors.onSurfaceVariant, style = typography.bodyMedium)
+                Text(
+                    it,
+                    color = colors.onSurfaceVariant,
+                    style = typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             QuizzTvButton(onOpen, Modifier.padding(top = 4.dp)) {
                 Text(stringResource(R.string.feed_featured_open))

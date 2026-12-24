@@ -30,10 +30,11 @@ fun QuizzTvBackdrop(
     val fallback = Brush.linearGradient(listOf(tint, lerp(tint, surface, 0.42f), surface))
     val imageFillsBackdrop = fullBleed && cover.hasCatalogArtwork()
     Box(modifier.clipToBounds().background(surface).quizzBackdropScrim(surface, imageFillsBackdrop)) {
+        val fade = if (imageFillsBackdrop) QuizzArtworkFade.SOFT else QuizzArtworkFade.STRONG
         QuizzTvMedia(
             cover,
             Modifier.align(Alignment.CenterEnd).fillMaxWidth(if (imageFillsBackdrop) 1f else 0.64f).fillMaxHeight()
-                .quizzArtworkFade(surface, QuizzArtworkFade.STRONG),
+                .quizzArtworkFade(surface, fade),
             placeholderBrush = fallback,
             cropToFill = true,
         )

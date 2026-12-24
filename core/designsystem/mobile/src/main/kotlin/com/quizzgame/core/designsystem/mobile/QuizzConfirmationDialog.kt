@@ -109,7 +109,7 @@ private fun ConfirmationActions(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        QuizzButton(onClick = dismiss, style = QuizzButtonStyle.TEXT) { Text(cancelLabel, maxLines = 1) }
-        QuizzButton(onClick = confirm, enabled = enabled) { Text(confirmLabel, maxLines = 1) }
+        QuizzButton(onClick = dismiss, style = QuizzButtonStyle.TEXT) { Text(cancelLabel) }
+        QuizzButton(onClick = confirm, enabled = enabled) { Text(confirmLabel) }
     }
 }

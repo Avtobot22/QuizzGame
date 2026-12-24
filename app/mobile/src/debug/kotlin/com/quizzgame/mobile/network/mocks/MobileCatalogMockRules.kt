@@ -1,6 +1,8 @@
 package com.quizzgame.mobile.network.mocks
 
 import android.content.Context
+import com.quizzgame.debug.network.mocks.catalogEntries
+import com.quizzgame.debug.network.mocks.localizedTabs
 import com.quizzgame.mobile.R
 import dev.androidmock.core.dsl.BodyAssetResolver
 import dev.androidmock.core.dsl.RulesDsl
@@ -8,12 +10,6 @@ import dev.androidmock.core.request.HeaderEntry
 import dev.androidmock.core.response.ResponseBody
 import dev.androidmock.core.response.ResponseSpec
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 internal fun RulesDsl.mobileCatalogMockRules(assets: BodyAssetResolver, json: Json) {
     rule("catalog-dashboard", "/api/mobile/dashboard") {
@@ -53,24 +49,17 @@ internal fun RulesDsl.mobileCatalogMockRules(assets: BodyAssetResolver, json: Js
 }
 
 private fun RulesDsl.quizEntryMockRules(assets: BodyAssetResolver, json: Json) {
-    val first = json.parseToJsonElement(assets.read("mock/bodies/mobile-feed-page-1.json").decodeToString()).jsonObject
-    val more = json.parseToJsonElement(
-        assets.read("mock/bodies/mobile-feed-rail-page-2.json").decodeToString(),
-    ).jsonObject
-    val cards = first.getValue("sections").jsonArray.flatMap { section ->
-        val fields = section.jsonObject
-        fields["items"]?.jsonArray?.toList() ?: listOfNotNull(fields["item"])
-    } + more.getValue("items").jsonArray
-    cards.forEach { card ->
-        val id = card.jsonObject.getValue("entryId").jsonPrimitive.content
+    val entries = assets.catalogEntries(
+        json,
+        "mobile-quiz-entry.json",
+        "mobile-feed-page-1.json",
+        "mobile-feed-page-2.json",
+        "mobile-feed-rail-page-2.json",
+    )
+    entries.forEach { (id, body) ->
         rule("catalog-entry-$id", "/api/mobile/quiz-entries/$id") {
             match { method("GET") }
-            respondWith { _, _ ->
-                val body = assets.read("mock/bodies/mobile-quiz-entry.json").decodeToString()
-                    .replace("ebc9675e-2cd9-4ed7-a4b4-1d279d2ed008", id)
-                    .replace("История", card.jsonObject.getValue("title").jsonPrimitive.content)
-                catalogResponse(body.encodeToByteArray())
-            }
+            respond { bodyJson(body) }
         }
     }
 }
@@ -86,20 +75,7 @@ internal fun localizedMobileCatalogAssets(
     context: Context,
     assets: BodyAssetResolver,
     json: Json,
-): BodyAssetResolver = BodyAssetResolver { path ->
-    val content = assets.read(path)
-    if (path == "mock/bodies/mobile-dashboard.json") localizedDashboard(context, json, content) else content
-}
-
-private fun localizedDashboard(context: Context, json: Json, data: ByteArray): ByteArray {
-    val dashboard = json.parseToJsonElement(data.decodeToString()).jsonObject
-    val tabs = dashboard.getValue("tabs").jsonArray.map {
-        val tab = it.jsonObject
-        val label = mobileTabLabels[tab.getValue("id").jsonPrimitive.content]
-        if (label == null) tab else JsonObject(tab + ("title" to JsonPrimitive(context.getString(label))))
-    }
-    return JsonObject(dashboard + ("tabs" to JsonArray(tabs))).toString().encodeToByteArray()
-}
+): BodyAssetResolver = assets.localizedTabs(context, json, "mock/bodies/mobile-dashboard.json", mobileTabLabels)
 
 private val mobileTabLabels = mapOf(
     "play" to R.string.navigation_play,

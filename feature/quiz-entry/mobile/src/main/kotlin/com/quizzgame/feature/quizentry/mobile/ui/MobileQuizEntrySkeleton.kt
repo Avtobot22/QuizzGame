@@ -49,8 +49,8 @@ internal fun MobileQuizEntrySkeleton(modifier: Modifier = Modifier, showModeActi
                     QuizzSkeletonLine(Modifier.fillMaxWidth(0.95f).height(28.dp))
                     QuizzSkeletonLine(Modifier.fillMaxWidth(0.7f).height(28.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        QuizzSkeletonLine(Modifier.weight(1f).height(18.dp))
-                        QuizzSkeletonLine(Modifier.weight(1f).height(18.dp))
+                        QuizzSkeletonLine(Modifier.weight(1f).height(32.dp))
+                        QuizzSkeletonLine(Modifier.weight(1f).height(32.dp))
                     }
                 }
                 Column(textInset, verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -10,7 +10,10 @@ import com.quizzgame.shared.room.domain.entity.result.RoomFailure
 import com.quizzgame.shared.room.domain.entity.result.RoomFailureReason
 import com.quizzgame.shared.room.domain.entity.result.RoomResult
 
-internal fun <T, R> ApiCallResult<T>.mapRoom(transform: (T) -> R): RoomResult<R> = when (this) {
+internal fun <T, R> ApiCallResult<T>.mapRoom(
+    gameOperation: Boolean = false,
+    transform: (T) -> R,
+): RoomResult<R> = when (this) {
     ApiCallResult.Closed -> RoomResult.Failed(RoomFailure(AppFailure.OperationInterrupted, uncertain = true))
     is ApiCallResult.Unavailable -> RoomResult.Failed(RoomFailure(classifyApiUnavailable(reason), uncertain = true))
     is ApiCallResult.Executed -> when (val response = result) {
@@ -19,17 +22,23 @@ internal fun <T, R> ApiCallResult<T>.mapRoom(transform: (T) -> R): RoomResult<R>
         } catch (_: IllegalArgumentException) {
             RoomResult.Failed(RoomFailure(AppFailure.InvalidServerData, uncertain = true))
         }
-        is NetworkResult.Failure -> RoomResult.Failed(response.reason.toRoomFailure())
+        is NetworkResult.Failure -> RoomResult.Failed(response.reason.toRoomFailure(gameOperation))
     }
 }
 
-private fun NetworkFailure.toRoomFailure(): RoomFailure {
+private fun NetworkFailure.toRoomFailure(gameOperation: Boolean): RoomFailure {
     val appFailure = DefaultErrorClassifier().fromNetwork(this)
     if (this !is NetworkFailure.Http) return RoomFailure(appFailure, uncertain = true)
     val backendCode = backend?.reasonCode
     val reason = roomReasonCodes[backendCode]
-        ?: RoomFailureReason.EXPIRED.takeIf { status == HTTP_GONE }
-    return RoomFailure(appFailure, reason, retryAfterSeconds, status >= HTTP_SERVER_ERROR || status == HTTP_TIMEOUT)
+        ?: RoomFailureReason.EXPIRED.takeIf { !gameOperation && status == HTTP_GONE }
+    return RoomFailure(
+        appFailure,
+        reason,
+        retryAfterSeconds,
+        status >= HTTP_SERVER_ERROR || status == HTTP_TIMEOUT,
+        backendCode,
+    )
 }
 
 private const val HTTP_GONE = 410

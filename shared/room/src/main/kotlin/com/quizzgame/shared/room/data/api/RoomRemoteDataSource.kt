@@ -6,6 +6,7 @@ import com.quizzgame.core.network.auth.RequestPolicy
 import com.quizzgame.shared.catalog.domain.entity.GameModeId
 import com.quizzgame.shared.room.data.dto.admission.CreateRoomRequest
 import com.quizzgame.shared.room.data.dto.admission.JoinRoomRequest
+import com.quizzgame.shared.room.data.dto.admission.gameCapabilities
 import com.quizzgame.shared.room.data.dto.command.ReadyRequest
 import com.quizzgame.shared.room.data.dto.command.StartRequest
 import com.quizzgame.shared.room.data.dto.snapshot.SnapshotDto
@@ -33,7 +34,7 @@ internal class RoomRemoteDataSource @Inject constructor(
     ): RoomResult<AcquiredRoom> =
         executor.call(RoomApi::class.java) {
             create(
-                CreateRoomRequest(entry.toString(), installation, modeId.value),
+                CreateRoomRequest(entry.toString(), installation, gameCapabilities(host = true), modeId.value),
                 key.toString(),
                 admissionPolicy(owner),
             )
@@ -47,7 +48,7 @@ internal class RoomRemoteDataSource @Inject constructor(
 
     suspend fun join(admission: JoinAdmission, installation: String, owner: Long?): RoomResult<AcquiredRoom> =
         executor.call(RoomApi::class.java) {
-            val body = JoinRoomRequest(admission.code, admission.name, installation)
+            val body = JoinRoomRequest(admission.code, admission.name, installation, gameCapabilities(host = false))
             join(body, admission.key.toString(), admissionPolicy(owner))
         }.mapRoom {
             val snapshot = it.room.toDomain(RoomRole.PARTICIPANT, links)

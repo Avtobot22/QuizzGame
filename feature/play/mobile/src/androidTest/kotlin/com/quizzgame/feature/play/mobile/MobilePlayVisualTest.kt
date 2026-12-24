@@ -3,6 +3,7 @@ package com.quizzgame.feature.play.mobile
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.quizzgame.core.designsystem.mobile.QuizzMobileTheme
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayIntent
 import com.quizzgame.feature.play.mobile.presentation.MobilePlayJoinIdentity
@@ -114,7 +116,34 @@ class MobilePlayVisualTest(private val dark: Boolean, private val fontScale: Flo
         compose.runOnIdle { assertEquals(1, openedSignIn) }
     }
 
+    @Test
+    fun activeGameReplacesTheLobbyInvitationUntilTheRoomCloses() {
+        val active = MobilePlayPreviewProvider().values.first { it.activeRoom != null }
+        val state = mutableStateOf(active)
+        compose.setContent {
+            QuizzMobileTheme(darkTheme = dark) {
+                MobilePlayContent(state.value, {}, activeGame = { modifier, empty ->
+                    if (state.value.activeRoom != null) {
+                        Box(modifier.size(48.dp).testTag(ACTIVE_GAME))
+                    } else {
+                        empty()
+                    }
+                })
+            }
+        }
+        val screen = MobilePlayVisualScreen(compose)
+        screen.tag(ACTIVE_GAME).assertIsDisplayed()
+        screen.tag(MobilePlayTags.INTRO).assertDoesNotExist()
+        screen.tag(MobilePlayTags.CONNECT).assertDoesNotExist()
+        compose.runOnIdle { state.value = MobilePlayState() }
+        screen.tag(MobilePlayTags.INTRO).assertIsDisplayed()
+        screen.tag(MobilePlayTags.CONNECT).performScrollTo()
+        screen.tag(MobilePlayTags.CONNECT).assertIsDisplayed()
+    }
+
     companion object {
+        private const val ACTIVE_GAME = "active-game"
+
         @JvmStatic
         @Parameterized.Parameters(name = "dark {0}, font scale {1}")
         fun states(): List<Array<Any>> = listOf(false, true).flatMap { dark ->

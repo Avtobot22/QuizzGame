@@ -6,5 +6,6 @@ import kotlinx.serialization.Serializable
 internal data class CreateRoomRequest(
     val entryId: String,
     val clientInstanceId: String,
+    val gameCapabilities: GameCapabilitiesDto,
     val modeId: String,
 )

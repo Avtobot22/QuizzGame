@@ -129,7 +129,13 @@ private fun TvLobbyPane(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         TvLobbyTopBar(state, onBack, returnFocus, closeFocus, onClose)
-        TvLobbyBody(state, { onIntent(TvLobbyIntent.RetryCommand) }, Modifier.weight(1f), onManage)
+        TvLobbyBody(
+            state,
+            { onIntent(TvLobbyIntent.RetryCommand) },
+            Modifier.weight(1f),
+            onStart = { version -> onIntent(TvLobbyIntent.Start(version)) },
+            onManage = onManage,
+        )
     }
     TvEntryFocus(returnFocus)
 }

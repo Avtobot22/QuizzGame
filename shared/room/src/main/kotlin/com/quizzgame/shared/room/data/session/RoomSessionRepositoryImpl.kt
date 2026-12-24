@@ -17,7 +17,10 @@ internal class RoomSessionRepositoryImpl @Inject constructor(
 ) : RoomSessionRepository {
     override fun observeActiveRoom(): Flow<RoomResult<RoomSession?>> = flow {
         val restored = coordinator.restore()
-        if (restored is RoomResult.Failed) emit(restored)
+        if (restored is RoomResult.Failed) {
+            emit(restored)
+            return@flow
+        }
         coordinator.session.collect { emit(RoomResult.Success(it)) }
     }
 

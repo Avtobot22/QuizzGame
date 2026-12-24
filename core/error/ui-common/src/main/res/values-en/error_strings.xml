@@ -17,4 +17,7 @@
     <string name="quizz_error_action_open_settings">Open settings</string>
     <string name="quizz_error_action_dismiss">Dismiss</string>
     <string name="quizz_error_action_exit">Exit</string>
+    <string name="quizz_error_game_reconnecting">Connection to the game was lost</string>
+    <string name="quizz_error_game_session_ended">This room is no longer available</string>
+    <string name="quizz_error_game_version_unsupported">Update the app to play in this room</string>
 </resources>

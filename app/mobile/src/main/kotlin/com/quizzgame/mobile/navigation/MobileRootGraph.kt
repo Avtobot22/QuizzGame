@@ -24,6 +24,7 @@ import com.quizzgame.feature.commerce.offer.mobile.navigation.MobileOfferRoute
 import com.quizzgame.feature.commerce.paymentstatus.mobile.navigation.MobilePaymentStatusRoute
 import com.quizzgame.feature.dashboard.mobile.navigation.LibraryRoute
 import com.quizzgame.feature.feed.mobile.navigation.ExploreRoute
+import com.quizzgame.feature.game.mobile.navigation.MobileGameRoute
 import com.quizzgame.feature.gamemode.mobile.navigation.MobileGameModeSelectionRoute
 import com.quizzgame.feature.play.mobile.navigation.MobileJoinRoute
 import com.quizzgame.feature.play.mobile.navigation.PlayRoute
@@ -70,7 +71,7 @@ internal fun MobileRootGraph(
 }
 
 private fun mobileAccess(destination: NavKey, policies: Set<NavigationPolicy>): DestinationAccess = when (destination) {
-    is MobileQuizEntryRoute, is MobileLobbyRoute, is MobileJoinRoute,
+    is MobileQuizEntryRoute, is MobileLobbyRoute, is MobileJoinRoute, is MobileGameRoute,
     is MobileGameModeSelectionRoute, is MobileOfferRoute, is MobilePaymentStatusRoute,
     -> DestinationAccess.PUBLIC
     else -> if (MobileTopLevelItems.any { it.route == destination }) {
@@ -107,6 +108,20 @@ private fun mobileNavigationContext(
         },
         onOpenEntry = { navigate(MobileQuizEntryRoute(it)) },
         onLobby = { navigate(MobileLobbyRoute(it)) },
+        onGameFromLobby = {
+            if (!isCurrentGraph()) {
+                false
+            } else {
+                coordinator.navigator.replace(it)
+                true
+            }
+        },
+        onGameHome = {
+            if (isCurrentGraph()) {
+                coordinator.navigator.switchTopLevel(PlayRoute)
+                coordinator.navigator.popUpTo(PlayRoute)
+            }
+        },
         onNavigate = ::navigate,
         authenticated = environment.session() is SessionState.Authenticated,
         onPlay = {

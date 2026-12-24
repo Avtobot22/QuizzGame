@@ -1,5 +1,5 @@
 <resources>
-    <string name="game_mode_title_modes">Choose a mode</string>
+    <string name="game_mode_title_modes">Game modes</string>
     <string name="game_mode_title_offers">Access options</string>
     <string name="game_mode_back">Back</string>
     <string name="game_mode_loading">Loading</string>
@@ -20,8 +20,8 @@
     <string name="game_mode_rental_expired">Rental expired</string>
     <string name="game_mode_no_modes">Modes are currently unavailable for this quiz.</string>
     <plurals name="game_mode_count">
-        <item quantity="one">%d mode</item>
-        <item quantity="other">%d modes</item>
+        <item quantity="one">%d available mode</item>
+        <item quantity="other">%d available modes</item>
     </plurals>
     <plurals name="game_mode_questions">
         <item quantity="one">%d question</item>

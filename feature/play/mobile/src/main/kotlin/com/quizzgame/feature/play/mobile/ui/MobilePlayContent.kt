@@ -39,8 +39,10 @@ internal fun MobilePlayContent(
     modifier: Modifier = Modifier,
     onScan: () -> Unit = {},
     onSignIn: () -> Unit = {},
+    activeGame: @Composable (Modifier, @Composable () -> Unit) -> Unit = { _, empty -> empty() },
 ) {
-    val needsSignIn = state.failure?.reason == RoomFailureReason.PARTICIPANT_AUTH_REQUIRED && state.account == null
+    val needsSignIn = state.failure?.reason == RoomFailureReason.PARTICIPANT_AUTH_REQUIRED &&
+        state.account == null && state.activeRoom == null
     var showSignIn by rememberSaveable(state.code, needsSignIn) { mutableStateOf(needsSignIn) }
     val play = {
         if (needsSignIn) showSignIn = true else onIntent(MobilePlayIntent.Connect)
@@ -48,7 +50,7 @@ internal fun MobilePlayContent(
     QuizzScreenScaffold(modifier.testTag(MobilePlayTags.ROOT), topBar = {
         QuizzTopBar(stringResource(R.string.play_title), Modifier.testTag(MobilePlayTags.TOOLBAR))
     }) { padding ->
-        MobilePlayLayout(state, onIntent, onScan, play, Modifier.fillMaxSize().padding(padding))
+        MobilePlayLayout(state, onIntent, onScan, play, Modifier.fillMaxSize().padding(padding), activeGame)
     }
     if (needsSignIn && showSignIn) {
         QuizzConfirmationDialog(
@@ -73,6 +75,7 @@ private fun MobilePlayLayout(
     onScan: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
+    activeGame: @Composable (Modifier, @Composable () -> Unit) -> Unit,
 ) {
     BoxWithConstraints(modifier) {
         val wide = maxWidth >= 720.dp
@@ -85,19 +88,21 @@ private fun MobilePlayLayout(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (wide) {
-                Row(
-                    Modifier.widthIn(max = 1040.dp),
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    MobilePlayIntro(hasRoom, compact, Modifier.weight(1f))
-                    MobilePlayConnection(state, onIntent, onScan, onPlay, Modifier.weight(1f))
+            activeGame(Modifier.widthIn(max = QuizzMobileLayout.contentWidth)) {
+                if (wide) {
+                    Row(
+                        Modifier.widthIn(max = 1040.dp),
+                        horizontalArrangement = Arrangement.spacedBy(32.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        MobilePlayIntro(hasRoom, compact, Modifier.weight(1f))
+                        MobilePlayConnection(state, onIntent, onScan, onPlay, Modifier.weight(1f))
+                    }
+                } else {
+                    val contentWidth = Modifier.widthIn(max = 440.dp).fillMaxWidth()
+                    MobilePlayIntro(hasRoom, compact, contentWidth)
+                    MobilePlayConnection(state, onIntent, onScan, onPlay, contentWidth)
                 }
-            } else {
-                val contentWidth = Modifier.widthIn(max = 440.dp).fillMaxWidth()
-                MobilePlayIntro(hasRoom, compact, contentWidth)
-                MobilePlayConnection(state, onIntent, onScan, onPlay, contentWidth)
             }
         }
     }

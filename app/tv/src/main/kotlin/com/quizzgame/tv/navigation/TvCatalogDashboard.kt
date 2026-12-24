@@ -1,21 +1,30 @@
 package com.quizzgame.tv.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.quizzgame.app.navigation.AuthReturnTarget
 import com.quizzgame.core.designsystem.tv.QuizzTvMessageScreen
 import com.quizzgame.core.navigation.chrome.NavigationChromePolicy
 import com.quizzgame.core.navigation.chrome.navigationChrome
 import com.quizzgame.core.navigation.registration.FeatureEntries
+import com.quizzgame.core.ui.tokens.QuizzTvLayout
 import com.quizzgame.feature.commerce.offer.tv.navigation.TvOfferRoute
 import com.quizzgame.feature.dashboard.tv.domain.entity.DashboardTabId
 import com.quizzgame.feature.dashboard.tv.navigation.DashboardContext
 import com.quizzgame.feature.dashboard.tv.navigation.DashboardTabRoute
 import com.quizzgame.feature.dashboard.tv.ui.TvDashboardScreen
 import com.quizzgame.feature.feed.tv.ui.TvFeedScreen
+import com.quizzgame.feature.game.tv.navigation.TvGameRoute
+import com.quizzgame.feature.game.tv.ui.TvActiveGameBanner
+import com.quizzgame.feature.game.tv.ui.TvGameScreen
 import com.quizzgame.feature.gamemode.tv.navigation.TvGameModeSelectionRoute
 import com.quizzgame.feature.library.tv.ui.TvLibraryScreen
 import com.quizzgame.feature.quizentry.tv.navigation.QuizEntryRoute
@@ -34,11 +43,7 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                     RestoreDashboardNavigation(latest.value, current.value)
                     when (route.id) {
                         DashboardTabId.FEED -> {
-                            TvFeedScreen(
-                                { current.value.open(QuizEntryRoute(it)) },
-                                current.value.requestFocus,
-                                onSignIn = { latest.value.onSignIn() },
-                            )
+                            TvDashboardFeed(current.value) { latest.value.onSignIn() }
                         }
                         DashboardTabId.LIBRARY -> TvLibraryScreen(
                             { latest.value.onAuthFor(AuthReturnTarget.Library) },
@@ -71,12 +76,38 @@ internal fun TvCatalogDashboard(navigation: TvNavigationContext) {
                 }
                 scope.tvCommerceEntries(current, latest)
                 scope.entry<TvLobbyRoute>(metadata = navigationChrome(NavigationChromePolicy.HIDDEN)) { route ->
-                    TvLobbyScreen(route.roomId, current.value.back)
+                    TvLobbyScreen(route.roomId, current.value.back) { gameId ->
+                        current.value.replace(TvGameRoute(route.roomId, gameId))
+                    }
+                }
+                scope.entry<TvGameRoute>(metadata = navigationChrome(NavigationChromePolicy.HIDDEN)) { route ->
+                    TvGameScreen(route, current.value.home)
                 }
             },
         )
     }
     TvDashboardScreen(navigation.onProfile, graphs, onSignIn = { latest.value.onSignIn() })
+}
+
+@Composable
+private fun TvDashboardFeed(dashboard: DashboardContext, onSignIn: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        TvActiveGameBanner(
+            onLobby = { dashboard.open(TvLobbyRoute(it)) },
+            onGame = {
+                dashboard.open(
+                    TvGameRoute(it.roomId.toString(), it.sessionId.toString()),
+                )
+            },
+            modifier = Modifier.padding(horizontal = QuizzTvLayout.screenInset.dp),
+        )
+        TvFeedScreen(
+            { dashboard.open(QuizEntryRoute(it)) },
+            dashboard.requestFocus,
+            modifier = Modifier.weight(1f),
+            onSignIn = { onSignIn() },
+        )
+    }
 }
 
 private fun DashboardContext.deliverReturn(target: AuthReturnTarget?): Boolean = when (target) {

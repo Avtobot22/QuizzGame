@@ -2,7 +2,7 @@
     <string name="room_self">%1$s · вы</string>
     <string name="room_leave">Покинуть комнату</string>
     <string name="room_leave_title">Покинуть комнату?</string>
-    <string name="room_leave_description">Чтобы вернуться, введите PIN или отсканируйте QR снова.</string>
+    <string name="room_leave_description">Чтобы вернуться, снова введите код комнаты или отсканируйте QR-код.</string>
     <string name="room_set_ready">Я готов</string>
     <string name="room_unset_ready">Пока не готов</string>
     <string name="room_wait_host">Ждём старта на телевизоре</string>
