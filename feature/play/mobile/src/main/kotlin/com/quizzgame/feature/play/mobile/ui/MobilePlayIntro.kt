@@ -18,7 +18,7 @@ internal fun MobilePlayIntro(hasRoom: Boolean, compact: Boolean, modifier: Modif
     val illustration: (@Composable () -> Unit)? = if (compact) {
         null
     } else {
-        { QuizzConnectionIllustration(colors.primary, colors.tertiary, Modifier.size(112.dp)) }
+        { QuizzConnectionIllustration(colors.primary, colors.tertiary, Modifier.size(96.dp)) }
     }
     QuizzFormIntro(
         title = stringResource(if (hasRoom) R.string.play_resume_heading else R.string.play_heading),

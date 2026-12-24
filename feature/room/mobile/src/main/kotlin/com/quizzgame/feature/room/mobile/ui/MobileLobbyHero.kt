@@ -1,6 +1,5 @@
 package com.quizzgame.feature.room.mobile.ui
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -28,24 +24,23 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.quizzgame.core.ui.QuizzIconLabel
+import com.quizzgame.core.designsystem.mobile.QuizzMobileFact
+import com.quizzgame.core.designsystem.mobile.quizzMobileHighlight
 import com.quizzgame.feature.room.mobile.R
 import com.quizzgame.feature.room.mobile.presentation.MobileLobbyGameInfo
 import com.quizzgame.shared.room.domain.entity.snapshot.RoomPhase
 import com.quizzgame.core.ui.R as UiR
 import com.quizzgame.shared.room.R as RoomR
 
-internal val MobileLobbyHeroHeight = 132.dp
+internal val MobileLobbyHeroHeight = 152.dp
 private const val SECONDS_PER_MINUTE = 60
 
 @Composable
 internal fun MobileLobbyHero(title: String, phase: RoomPhase, gameInfo: MobileLobbyGameInfo?) {
     val colors = MaterialTheme.colorScheme
-    val tint = lerp(colors.surfaceContainer, colors.primaryContainer, 0.46f)
     Column(
         Modifier.fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(tint, colors.surfaceContainerLow)))
+            .quizzMobileHighlight()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
@@ -79,26 +74,18 @@ private fun MobileLobbyGameMetadata(info: MobileLobbyGameInfo) {
     if (info.questionCount == null && info.durationSeconds == null) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         info.questionCount?.let { count ->
-            MobileGameFact(
+            QuizzMobileFact(
                 UiR.drawable.ic_quizz_quiz,
                 pluralStringResource(R.plurals.room_game_questions, count, count),
             )
         }
         info.durationSeconds?.let { seconds ->
             val minutes = (seconds - 1) / SECONDS_PER_MINUTE + 1
-            MobileGameFact(
+            QuizzMobileFact(
                 UiR.drawable.ic_quizz_clock,
                 pluralStringResource(R.plurals.room_game_minutes, minutes, minutes),
             )
         }
-    }
-}
-
-@Composable
-private fun MobileGameFact(@DrawableRes icon: Int, label: String) {
-    val colors = MaterialTheme.colorScheme
-    QuizzIconLabel(icon, iconSize = 16.dp, tint = colors.onSurfaceVariant) {
-        Text(label, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
     }
 }
 

@@ -15,6 +15,8 @@ import com.quizzgame.feature.auth.mobile.navigation.MobileSignInEntries
 import com.quizzgame.feature.dashboard.mobile.navigation.LibraryRoute
 import com.quizzgame.feature.feed.mobile.navigation.MobileFeedCallbacks
 import com.quizzgame.feature.feed.mobile.navigation.MobileFeedEntries
+import com.quizzgame.feature.game.mobile.navigation.MobileGameRoute
+import com.quizzgame.feature.game.mobile.ui.MobileGameScreen
 import com.quizzgame.feature.gamemode.mobile.navigation.MobileGameModeSelectionRoute
 import com.quizzgame.feature.library.mobile.ui.MobileLibraryScreen
 import com.quizzgame.feature.play.mobile.navigation.MobilePlayCallbacks
@@ -46,6 +48,8 @@ internal data class MobileNavigationContext(
     val onNavigate: (NavKey) -> Boolean = { false },
     val authenticated: Boolean = false,
     val onBack: () -> Unit = {},
+    val onGameFromLobby: (MobileGameRoute) -> Boolean = { false },
+    val onGameHome: () -> Unit = onBack,
     val onLobby: (String) -> Boolean = { false },
 )
 
@@ -60,10 +64,19 @@ internal fun EntryProviderScope<NavKey>.mobileStartupEntries(context: State<Mobi
 
 internal fun EntryProviderScope<NavKey>.mobileContentEntries(context: State<MobileNavigationContext>) {
     MobilePlayEntries.withContext<MobileNavigationContext, MobilePlayCallbacks> {
-        MobilePlayCallbacks(it.onLobby) { code, name -> it.onAuthFor(AuthReturnTarget.JoinRoomDraft(code, name)) }
+        MobilePlayCallbacks(
+            openLobby = it.onLobby,
+            signIn = { code, name -> it.onAuthFor(AuthReturnTarget.JoinRoomDraft(code, name)) },
+            openGame = { game -> it.onNavigate(MobileGameRoute(game.roomId.toString(), game.sessionId.toString())) },
+        )
     }.register(this, context)
     entry<MobileLobbyRoute>(metadata = navigationChrome(NavigationChromePolicy.HIDDEN)) { route ->
-        MobileLobbyScreen(route.roomId, context.value.onBack)
+        MobileLobbyScreen(route.roomId, context.value.onBack) { gameId ->
+            context.value.onGameFromLobby(MobileGameRoute(route.roomId, gameId))
+        }
+    }
+    entry<MobileGameRoute>(metadata = navigationChrome(NavigationChromePolicy.HIDDEN)) { route ->
+        MobileGameScreen(route, context.value.onGameHome)
     }
     MobileFeedEntries.withContext<MobileNavigationContext, MobileFeedCallbacks> {
         MobileFeedCallbacks(it.onOpenEntry, { it.onSignIn() })

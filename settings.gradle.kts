@@ -115,6 +115,7 @@ include(":feature:library:mobile")
 include(":feature:game-mode:mobile")
 include(":feature:room:tv")
 include(":feature:room:mobile")
+include(":feature:game:mobile")
 
 if (useLocalSdks) {
     val mockSdkDirectory = file("external/android-mock-server")

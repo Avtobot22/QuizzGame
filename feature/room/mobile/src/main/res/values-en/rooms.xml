@@ -3,7 +3,7 @@
     <string name="room_self">%1$s · you</string>
     <string name="room_leave">Leave room</string>
     <string name="room_leave_title">Leave the room?</string>
-    <string name="room_leave_description">Enter the PIN or scan the QR code to return.</string>
+    <string name="room_leave_description">Enter the code or scan the QR code to return.</string>
     <string name="room_set_ready">I’m ready</string>
     <string name="room_unset_ready">I’m not ready</string>
     <string name="room_wait_host">Waiting for the host to start on the TV</string>

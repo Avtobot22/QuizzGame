@@ -94,8 +94,8 @@ private fun MobileAuthStage(
         val compact = maxHeight < 400.dp
         Column(
             Modifier.widthIn(max = 456.dp).fillMaxWidth().verticalScroll(scroll)
-                .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             MobileAuthIntro(state.step, recovery, compact)
             MobileAuthForm(state, elapsed, onIntent, onProvider)
