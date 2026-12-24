@@ -31,7 +31,7 @@ internal fun MobileFeedSkeleton(modifier: Modifier = Modifier) {
     QuizzMobileSkeleton(stringResource(R.string.feed_loading), modifier.fillMaxSize()) {
         Column(
             Modifier.verticalScroll(rememberScrollState())
-                .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 12.dp),
+                .padding(horizontal = QuizzMobileLayout.pageGutter, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             FeaturedSectionPlaceholder()
@@ -43,7 +43,7 @@ internal fun MobileFeedSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun FeaturedSectionPlaceholder() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuizzSkeletonLine(Modifier.fillMaxWidth(0.42f).height(24.dp))
+        QuizzSkeletonLine(Modifier.fillMaxWidth(0.42f).height(28.dp))
         Box(
             Modifier.fillMaxWidth().aspectRatio(QuizzCatalogDimensions.featuredAspectRatio)
                 .quizzSkeleton(QuizzMobileLayout.featuredCardShape),
@@ -61,7 +61,7 @@ internal fun MobileFeedAppendSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun FeedRailPlaceholders() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuizzSkeletonLine(Modifier.fillMaxWidth(0.6f).height(24.dp))
+        QuizzSkeletonLine(Modifier.fillMaxWidth(0.6f).height(28.dp))
         QuizzSkeletonLine(Modifier.fillMaxWidth(0.4f))
         Row(
             Modifier.horizontalScroll(rememberScrollState(), enabled = false),

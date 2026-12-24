@@ -1,5 +1,5 @@
 <resources>
-    <string name="game_mode_title_modes">Выбрать режим</string>
+    <string name="game_mode_title_modes">Режимы игры</string>
     <string name="game_mode_title_offers">Варианты доступа</string>
     <string name="game_mode_back">Назад</string>
     <string name="game_mode_loading">Загрузка</string>
@@ -20,10 +20,10 @@
     <string name="game_mode_rental_expired">Аренда истекла</string>
     <string name="game_mode_no_modes">Режимы этой викторины пока недоступны.</string>
     <plurals name="game_mode_count">
-        <item quantity="one">%d режим</item>
-        <item quantity="few">%d режима</item>
-        <item quantity="many">%d режимов</item>
-        <item quantity="other">%d режима</item>
+        <item quantity="one">Доступен %d режим</item>
+        <item quantity="few">Доступно %d режима</item>
+        <item quantity="many">Доступно %d режимов</item>
+        <item quantity="other">Доступно %d режима</item>
     </plurals>
     <plurals name="game_mode_questions">
         <item quantity="one">%d вопрос</item>

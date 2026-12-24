@@ -80,8 +80,8 @@ internal fun MobileQuizEntryContent(
                 }
                 MobileQuizEntryStatus(entry.user)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MobileQuizEntryConnection(entry.available, onConnect)
                     if (onModes != null) MobileEntryModeAction(entry, onModes)
-                    MobileQuizEntryConnection(entry.available, onConnect, secondary = onModes != null)
                 }
             }
         }

@@ -4,7 +4,7 @@
     <string name="feed_refresh">Обновить</string>
     <string name="feed_empty">Здесь будут игры</string>
     <string name="feed_bookmarked">В избранном</string>
-    <string name="feed_in_progress">В процессе</string>
+    <string name="feed_in_progress">Прогресс: %1$d%%</string>
     <string name="feed_completed">Пройдена</string>
     <string name="feed_tv_label">Для игры на ТВ</string>
     <string name="feed_featured">Рекомендуем</string>
