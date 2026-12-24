@@ -4,9 +4,12 @@ import android.content.Context
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import com.quizzgame.core.coroutines.DispatcherProvider
 import com.quizzgame.core.media.MediaSpec
 import com.quizzgame.core.media.isolatedImageClient
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -43,6 +46,20 @@ class CatalogMediaLoader(
         }
     }
 
+    /** Загружает обязательные изображения и сообщает об успехе только после декодирования всех файлов. */
+    suspend fun prepareImages(urls: List<String>): Boolean = coroutineScope {
+        if (urls.size > MAX_PREFETCH_ITEMS) return@coroutineScope false
+        val sources = urls.distinct().map { remoteSource(it) ?: return@coroutineScope false }
+        val semaphore = Semaphore(GAME_PREFETCH_CONCURRENT)
+        sources.map { url ->
+            async {
+                semaphore.withPermit {
+                    loader.execute(ImageRequest.Builder(application).data(url).build()) is SuccessResult
+                }
+            }
+        }.awaitAll().all { it }
+    }
+
     val loader: ImageLoader = ImageLoader.Builder(context.applicationContext)
         .components { add(OkHttpNetworkFetcherFactory(callFactory = { isolatedImageClient(hosts) })) }
         .build()
@@ -50,3 +67,5 @@ class CatalogMediaLoader(
 
 private const val MAX_PREFETCH_CONCURRENT = 4
 private const val MAX_PREFETCH_ITEMS = 32
+
+private const val GAME_PREFETCH_CONCURRENT = 2

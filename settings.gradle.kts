@@ -88,6 +88,7 @@ include(":shared:splash")
 include(":shared:auth")
 include(":shared:account")
 include(":shared:room")
+include(":shared:game")
 
 include(":feature:splash:tv")
 include(":feature:splash:mobile")
