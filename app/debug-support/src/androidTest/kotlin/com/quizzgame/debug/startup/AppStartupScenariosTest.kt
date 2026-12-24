@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quizzgame.app.network.AppNetworkSettings
 import com.quizzgame.core.network.auth.AuthPolicy
+import com.quizzgame.core.network.auth.CredentialUnavailableKind
 import com.quizzgame.core.network.auth.RefreshFailureReason
 import com.quizzgame.core.network.auth.ReplayPolicy
 import com.quizzgame.core.network.auth.RequestPolicy
@@ -14,7 +15,9 @@ import com.quizzgame.core.network.config.PlatformHeaders
 import com.quizzgame.core.network.config.createNetworkJson
 import com.quizzgame.core.network.result.NetworkFailure
 import com.quizzgame.core.network.result.NetworkResult
+import com.quizzgame.core.session.lifecycle.SessionRecoveryAction
 import com.quizzgame.core.session.lifecycle.SessionState
+import com.quizzgame.core.session.lifecycle.SessionUnavailableException
 import com.quizzgame.core.session.refresh.RefreshRevocationPolicy
 import com.quizzgame.core.session.refresh.api.RefreshEndpoint
 import com.quizzgame.core.session.refresh.api.RefreshFailure
@@ -77,7 +80,7 @@ class AppStartupScenariosTest {
     }
 
     @Test
-    fun factoryForwardsTheExplicitPolicyAndInvalidRefreshDoesNotRevokeTokens() = runBlocking {
+    fun factoryForwardsTheExplicitPolicyAndInvalidRefreshRequiresReauthentication() = runBlocking {
         val observed = AtomicReference<RefreshFailure>()
         val policy = RefreshRevocationPolicy { failure ->
             observed.set(failure)
@@ -102,19 +105,22 @@ class AppStartupScenariosTest {
             }
         }
         openDebugSession(context, "AUTHENTICATED", Dispatchers.IO).use { session ->
-            val access = session.snapshot().accessToken
+            assertTrue(session.state.value is SessionState.Authenticated)
             factory.open(session, createNetworkJson()).use { graph ->
                 val api = graph.api.retrofit.create(ProtectedApi::class.java)
                 assertEquals(
-                    NetworkResult.Failure(NetworkFailure.RefreshFailed(RefreshFailureReason.InvalidResponse)),
+                    NetworkResult.Failure(NetworkFailure.RefreshUncertain(RefreshFailureReason.InvalidResponse)),
                     graph.api.results.call {
                         api.load(RequestPolicy(AuthPolicy.REQUIRED, ReplayPolicy.AFTER_REFRESH_ONCE))
                     },
                 )
             }
             assertEquals(RefreshFailure.InvalidResponse, observed.get())
-            assertTrue(session.state.value is SessionState.Authenticated)
-            assertEquals(access, session.snapshot().accessToken)
+            assertEquals(SessionRecoveryAction.REAUTHENTICATE, session.recoveryAction.value)
+            assertEquals(
+                CredentialUnavailableKind.REFRESH_UNCERTAIN,
+                assertThrows(SessionUnavailableException::class.java) { session.snapshot() }.kind,
+            )
         }
     }
 
