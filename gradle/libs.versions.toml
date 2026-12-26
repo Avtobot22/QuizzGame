@@ -2,7 +2,7 @@
 play-billing = "9.2.1"
 credentials = "1.6.0"
 googleId = "1.2.1"
-zxing = "3.5.4"
+zxing = "3.6.0"
 camera = "1.7.0"
 googlePlayBase = "18.11.1"
 paging = "3.5.3"
